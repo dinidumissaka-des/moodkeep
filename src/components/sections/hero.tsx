@@ -36,14 +36,14 @@ export function Hero() {
   const oBrand = fadeWindow(t, 0.62, 0.68, 0.82, 0.88);
   const oPlatform = fadeWindow(t, 0.92, 0.97, 1.05, 1.1);
   const oDev = fadeWindow(t, 1.1, 1.12, 1.33, 1.37);
-  const oDesign = fadeWindow(t, 1.37, 1.4, 1.62, 1.66);
-  const oCreatives = fadeWindow(t, 1.68, 1.74, 1.98, 2.05);
-  const oProblem = ramp(t, 2.06, 2.14);
-  const darken = 0.92 * ramp(t, 2.15, 2.75);
+  const oDesign = fadeWindow(t, 1.39, 1.47, 1.63, 1.7);
+  const oCreatives = fadeWindow(t, 1.7, 1.76, 2.0, 2.08);
+  const oProblem = ramp(t, 2.08, 2.15);
+  const darken = ramp(t, 2.2, 2.72);
 
-  const devChars = Math.round(ramp(t, 1.12, 1.27) * hero.phases.developers.length);
+  const devChars = Math.round(ramp(t, 1.12, 1.3) * hero.phases.developers.length);
   const brandSpacing = 0.275 - 0.3 * ramp(t, 0.62, 0.74); // em, collapses as it fades in
-  const designOffset = 100 - 160 * ramp(t, 1.37, 1.66); // % along the wave path
+  const designOffset = 100 - 95 * ramp(t, 1.408, 1.633); // % along the wave path
 
   return (
     <div className="relative z-10" ref={ref}>
@@ -85,7 +85,6 @@ export function Hero() {
               fetchPriority="high"
             />
             <div className="absolute inset-0 bg-background/5" />
-            <div className="absolute inset-0 bg-background" style={{ opacity: darken }} />
             <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
               <div className="absolute inset-x-0 top-0 h-px bg-border" />
               <div className="absolute inset-y-0 left-0 w-px bg-border" />
@@ -142,13 +141,13 @@ export function Hero() {
                   {/* "designers" on a wave path over a light panel */}
                   <div className="absolute inset-0" style={{ opacity: oDesign, visibility: oDesign > 0 ? "visible" : "hidden" }}>
                     <div className="absolute inset-0 bg-[#f7f7f7]" />
-                    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid slice">
+                    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 500">
                       <defs>
-                        <path id="hero-wave" d="M-200,130 C 0,40 150,260 400,220 S 700,60 850,170 S 1050,420 1300,360" />
+                        <path id="hero-wave" d="M -200 -30 C 0 80, 50 280, 280 320 S 750 180, 850 380 C 900 460, 1000 520, 1200 530" />
                       </defs>
-                      <text className="fill-zinc-950 font-medium" style={{ fontSize: 64 }}>
+                      <text className="fill-zinc-950 font-medium" style={{ fontSize: 96 }}>
                         <textPath href="#hero-wave" startOffset={`${designOffset}%`}>
-                          {`${hero.phases.designers} ::: ${hero.phases.designers} ::: ${hero.phases.designers} ::: ${hero.phases.designers}`}
+                          {`${hero.phases.designers} ::: ${hero.phases.designers} ::: ${hero.phases.designers}`}
                         </textPath>
                       </text>
                     </svg>
@@ -171,6 +170,8 @@ export function Hero() {
               </div>
             </div>
           </div>
+          {/* exit fade: whole hero (landscape, frame and text) goes to black */}
+          <div className="pointer-events-none absolute inset-0 z-30 bg-zinc-950" style={{ opacity: darken }} />
         </div>
       </div>
     </div>

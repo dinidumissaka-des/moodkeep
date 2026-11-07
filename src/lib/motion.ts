@@ -11,3 +11,18 @@ export const easeInOutCubic = (t: number) =>
 export const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export const EASE_OUT = "cubic-bezier(0.22,1,0.36,1)";
+
+/** Piecewise-linear interpolation through [t, value] keyframes (clamped at both ends). */
+export function interp(t: number, pts: [number, number][]) {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [t1, v1] = pts[i];
+    if (t <= t1) {
+      const [t0, v0] = pts[i - 1];
+      return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0 || 1);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+export const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;

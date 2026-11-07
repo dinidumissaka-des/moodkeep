@@ -155,7 +155,7 @@ export function Testimonials() {
                 key={k}
                 className="mr-[var(--card-gap)] w-[var(--card-w)] shrink-0 select-none"
               >
-                <div className="group/card relative flex h-full flex-col lg:min-h-[340px] justify-between overflow-hidden rounded-xs border border-border/60 bg-background/25 p-6 backdrop-blur-md transition-all duration-300 lg:p-8">
+                <div className="group/card relative flex h-full min-h-[422px] flex-col md:min-h-[292px] lg:min-h-[340px] justify-between overflow-hidden rounded-xs border border-border/60 bg-background/25 p-6 backdrop-blur-md transition-all duration-300 lg:p-8">
                   <div className="pointer-events-none absolute right-7 top-3 select-none font-pixel text-[120px] leading-none text-foreground/[0.04] lg:text-[160px]">
                     ”
                   </div>

@@ -18,10 +18,10 @@ npm run lint
 | # | Component | Notes |
 |---|-----------|-------|
 | 1 | `sections/nav.tsx` | Fixed nav. Past 24px of scroll it gets `translate-y-3 scale-[0.98]`, a centred 680px glass "pill" fades in, and the left and right groups slide inward by `(100cqw − pill)/2`. The **Tools** dropdown opens on click and closes on outside click or Esc, with fade, zoom-95 and slide-from-top. |
-| 2 | `sections/hero.tsx` | Sticky section at 320vh. The `--hero-clip` and `--demo-clip` insets open with scroll (0.8vh / 0.96vh), and the browser window scales from 0.82 to 1. Phrases cycle inside the window: welcome, brand (letter-spacing collapses), "the platform for", a typewriter "developers_", "designers" on a scrolling SVG wave over a light panel, "all creatives", then the closing problem line. The landscape darkens as the section scrolls out. Intro copy uses `tw-animate-css` enter animations. |
+| 2 | `sections/hero.tsx` | Sticky section at 320vh. A full-stage black fade (over landscape, frame and text) takes the hero out between 2.2vh and 2.72vh. The `--hero-clip` and `--demo-clip` insets open with scroll (0.8vh / 0.96vh), and the browser window scales from 0.82 to 1. Phrases cycle inside the window: welcome, brand (letter-spacing collapses), "the platform for", a typewriter "developers_", "designers ::: designers ::: designers" (96px in a 1000×500 viewBox) swooping along the reference's measured path with `startOffset` 100% → 5%, "all creatives", then the closing problem line. The landscape darkens as the section scrolls out. Intro copy uses `tw-animate-css` enter animations. |
 | 3 | `sections/problem.tsx` (+ `benefits.tsx`) | Sticky section at 300vh with `-mt-[100vh]` overlap. Twelve 3D-tilted floating cards (sampled left/top %, rotations and mobile offsets) slide in from the sides. Headline 1 rises, then fades. "Let's fix that." and the workspace folder appear, and the cards fly into the folder while its counter increases. The three-up benefits strip sits underneath. |
 | 4 | `sections/feature-row.tsx` ×5 | Alternating 2-column rows. The split is `50vw ± 80rem/6` so it lines up with the benefits grid, with diamond markers on the joins. The media side is a square-dot "app window" frame with mock UI (`ui/demo-screens.tsx`). |
-| 5 | `sections/search-story.tsx` | Sticky section at 1300vh with eight phases: folder grid with the question → natural-search typing → result card that zooms (on desktop) and has a tag typed into it → floating custom tags → "breakdown" headline (mobile stickers) → analyze-URL typing → analysis result with detection log → MCP / AI-tools panel. |
+| 5 | `sections/search-story.tsx` | Sticky section at 1300vh with eight phases: folder grid (5 columns, per-column parallax of 40/−50/30/−55/35px) with the question → natural-search typing (62px input, violet focus border) → result that grows from a 264px thumbnail into a 987×538 detail modal (36px breadcrumb bar, footer bar) and then zooms toward its info column, using keyframes sampled from the live site; below lg the modal stacks vertically → the tag is typed and committed as a solid violet chip that carries into → floating custom tags → "breakdown" headline (mobile stickers) → analyze-URL typing → analysis result whose rows and log fill in progressively → MCP / AI-tools panel (centred 1152px container, translucent window with drop shadow and a full scripted transcript). |
 | 6 | feature rows ×2 | "Write where…" and "Private, team…". |
 | 7 | `sections/testimonials.tsx` | Infinite, draggable carousel with prev/next, clickable progress bars and 6s autoplay. Cards are `42vw` wide on desktop and `85vw` on mobile. The background is an animated ASCII canvas (`ui/ascii-canvas.tsx`). |
 | 8 | `sections/pricing.tsx` | Monthly/yearly toggle (yearly by default), a 3-column grid with diamond corners and a pink highlighted plan. On mobile it stacks header, features, header, features via `order-*`. |
@@ -83,15 +83,17 @@ All fonts are open-licensed (OFL) and come from the `geist` npm package. The ref
 - **Hero background:** the reference renders the landscape through a WebGL canvas. The clone uses a static image.
 - **Problem cards:** the reference has mouse parallax and drag on the cards. The clone uses fixed tilts with `cursor-grab` only.
 - **Phase timings:** the hero, problem and story timings were sampled at 1440/768/390 and rebuilt as piecewise ramps of viewport-height progress. They are close but not frame-exact, especially inside the 1300vh story section.
-- **Story section:** the reference's per-element motions (card zoom paths, tag physics, typed tag chips, sticker spins) are simplified to fades and translations.
+- **Story section:** the modal grow/zoom, column parallax and phase windows follow keyframes sampled from the live site at 1440×900, scaled by viewport. The tag scatter fades in place at the measured positions. Sticker spins and the MCP icon float are simplified.
+- **Time-based vs scroll-based:** some reference transitions (problem-card entry, a few hero phrases) seem to be triggered by scroll thresholds and then run on a timer. The clone drives them directly from scroll position, so captures that jump straight to a scroll offset can disagree by a few hundred pixels.
 - **Testimonials background:** the reference shows a photo rendered as ASCII. The clone draws a procedural ASCII colour field.
 - **Feature-row media:** the reference plays videos. The clone shows static mock screens.
 
 ## Known residual differences
 
 - All imagery differs by design. It is placeholder art, so the colour and texture inside images will not match pixel-for-pixel.
-- Copy is reworded. A few lines wrap differently, so section heights differ by up to about 20–45px on mobile (testimonials, pricing feature list, "Private, team…").
-- In the story section, the result card's size and position before the zoom is slightly larger than the reference (600px vs about 580px), and the analysis card is simpler.
+- Copy is reworded but tuned so section heights match the reference within 1px at 1440 and 768, and within 8px at 390 (the pricing list). The FAQ answers have the same heights at all three widths.
+- The footer link columns get a 206px minimum height at md only, which reproduces the reference's wrapped "Affiliate program" link at 768.
+- The story modal's inner content (image collage, info rows) is a placeholder composition, so details inside it differ.
 - The mobile breakdown stickers are grey shapes rather than logos.
 - The MCP window has no third-party app icons.
-- The nav compacts at a fixed 24px scroll threshold, which may differ slightly from the reference's trigger.
+- The nav compacts once scrollY is past 64px (the reference switches somewhere between 40 and 70px).

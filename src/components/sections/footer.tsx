@@ -43,7 +43,7 @@ export function Footer() {
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:flex md:gap-12 lg:gap-20">
           {footer.columns.map((col) => (
-            <nav key={col.title} className="flex flex-col">
+            <nav key={col.title} className="flex flex-col md:max-lg:min-h-[206px]">
               <span className="mb-1.5 text-sm font-medium text-foreground">{col.title}</span>
               {col.links.map((l) => (
                 <a

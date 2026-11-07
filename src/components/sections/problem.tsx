@@ -72,11 +72,14 @@ function CardBody({ c }: { c: CardKind }) {
     case "code":
       return (
         <div className="h-full w-full overflow-hidden rounded-xs border border-border bg-zinc-950 p-3 font-code text-[10px] leading-relaxed">
-          {c.lines.map(([l, color], i) => (
-            <div key={i} className={`${color} whitespace-pre`}>
-              {l}
-            </div>
-          ))}
+          {c.lines.map(([l, color], i) => {
+            const n = l.length - l.trimStart().length;
+            return (
+              <div key={i} className={`${color} whitespace-pre`} style={{ paddingLeft: n * 4 }}>
+                {l.trimStart()}
+              </div>
+            );
+          })}
         </div>
       );
     case "todo":
@@ -115,11 +118,11 @@ export function Problem() {
 
   const h1Y = 100 * (1 - easeOutCubic(ramp(t, -1, -0.62)));
   const h1Op = 1 - ramp(t, 0.95, 1.2);
-  const h2Op = ramp(t, 1.05, 1.3);
-  const folderOp = ramp(t, 1.2, 1.4);
-  const folderY = 88 * (1 - easeOutCubic(ramp(t, 0.95, 1.3)));
-  const converge = easeInOutCubic(ramp(t, 1.42, 1.8));
-  const count = Math.round(12 * converge);
+  const h2Op = ramp(t, 1.15, 1.4);
+  const folderOp = ramp(t, 1.36, 1.53);
+  const folderY = 88 * (1 - easeOutCubic(ramp(t, 1.0, 1.38)));
+  const converge = ramp(t, 1.5, 1.8);
+  const count = cards.filter((_, i) => ramp(converge, i * 0.025, 0.7 + i * 0.025) >= 0.95).length;
 
   return (
     <section ref={ref} className="relative -mt-[100vh]">
@@ -158,7 +161,7 @@ export function Problem() {
               className="relative z-30"
               style={{ opacity: folderOp, transform: `translateY(${folderY}px)`, visibility: folderOp > 0 ? "visible" : "hidden" }}
             >
-              <WorkspaceFolder count={count} />
+              <WorkspaceFolder count={count} fill={ramp(count, 0, 6)} />
             </div>
           </div>
 
@@ -169,7 +172,7 @@ export function Problem() {
               const offX = (c.from / 100) * vw * (1 - enter);
               const cx = (c.x / 100) * vw + c.w / 2;
               const cy = (c.y / 100) * vh + c.h / 2;
-              const local = easeInOutCubic(ramp(converge, i * 0.03, 0.65 + i * 0.03));
+              const local = easeInOutCubic(ramp(converge, i * 0.025, 0.7 + i * 0.025));
               const dx = (vw / 2 - cx) * local;
               const dy = (vh * 0.56 - cy) * local;
               const sc = (0.5 + 0.5 * enter) * (1 - 0.7 * local);
@@ -217,11 +220,11 @@ function MiniCard({ className, style, children }: { className: string; style?: C
   );
 }
 
-function WorkspaceFolder({ count }: { count: number }) {
+function WorkspaceFolder({ count, fill }: { count: number; fill: number }) {
   return (
     <div className="relative h-44 w-64">
       <div className="absolute inset-0 rounded-md border border-border bg-background/40" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center" style={{ opacity: fill, transform: `translateY(${12 * (1 - fill)}px)` }}>
         <div className="relative h-[150px] w-[210px]">
           <MiniCard className="left-[-10px] top-[18px] h-[124px] w-[120px]" style={{ transform: "rotate(-6deg)" }}>
             <div className="h-full w-full bg-zinc-950 p-3 font-code text-[6px] leading-relaxed">

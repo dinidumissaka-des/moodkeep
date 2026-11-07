@@ -118,8 +118,8 @@ export const featuresTop: Feature[] = [
     id: "elements",
     title: "Inspiration you can search, not only scroll.",
     paragraphs: [
-      "Motion, transitions, UI sections and branding from live sites — carefully selected and credited to the people who built them.",
-      "Each piece is filed by UI pattern and named by technique, so you can find it by describing it: “dark hero section”, “scroll reveal”.",
+      "Animations, transitions, UI sections and visual branding from live websites — curated and credited to makers.",
+      "Each piece is filed by UI pattern and named by technique, so you can find it by describing it: “dark hero section”, “scroll reveal”, “bento grid”, “sticky nav”.",
       "Keep any of it in your library or a moodboard — or let your AI agent pull references from it while it works.",
     ],
     cta: "Explore elements",
@@ -170,7 +170,7 @@ export const featuresBottom: Feature[] = [
     paragraphs: [
       "Some work is just for you - experiments, rough ideas, things you're not ready to show. Keep it private.",
       "Make a workspace for each client. Invite your team, add guests for feedback, set who can edit vs. view. One tidy link to share.",
-      "Ready to show everyone? Make it public. On your terms.",
+      "Ready for the world? Make it public. Your terms.",
     ],
     mediaSide: "right",
     demo: "folders",
@@ -204,7 +204,8 @@ export const story = {
   watchVideo: "Watch video",
   result: {
     crumbs: ["Home", "sections", "Tilted photo stack with col…"],
-    site: "studio-example.com ↗",
+    footer: ["ESC CLOSE", "← PREV", "NEXT →"],
+    site: "studio-x.com ↗",
     savedTo: "Saved to: sections",
     tagsLabel: "CUSTOM TAGS",
     tagTyped: "#Gallery",
@@ -214,17 +215,18 @@ export const story = {
     desc: "Three rotated photo cards stacked on a clean white canvas with peach, magenta and pale-blue borders — gives the section a hand-placed, zine-like feel.",
   },
   tags: [
-    { label: "#brutalist", x: 17, y: 16, size: "sm", bg: "#ad46fb", color: "#fff", rot: -4 },
-    { label: "#hero", x: 89, y: 14, size: "xs", bg: "#f845fa", color: "#fff", rot: 3 },
-    { label: "#3d", x: 3, y: 39, size: "base", bg: "transparent", color: "#57f0e2", rot: 8, outline: true },
-    { label: "#fonts", x: 89, y: 32, size: "xs", bg: "transparent", color: "#eaf454", rot: -6, outline: true },
-    { label: "#gradients", x: 12, y: 61, size: "sm", bg: "transparent", color: "#fbb591", rot: 4, outline: true },
-    { label: "#minimal", x: 85, y: 54, size: "sm", bg: "#f9a8d4", color: "#fff", rot: -4 },
-    { label: "#scroll", x: 7, y: 79, size: "xs", bg: "transparent", color: "#f5e674", rot: -3, outline: true },
-    { label: "#dark-mode", x: 91, y: 74, size: "sm", bg: "transparent", color: "#ad46fb", rot: -5, outline: true },
-    { label: "#cards", x: 22, y: 85, size: "xs", bg: "#57f0e2", color: "#fff", rot: 2 },
-    { label: "#bento", x: 79, y: 87, size: "base", bg: "transparent", color: "#f845fa", rot: -3, outline: true },
+    { label: "#brutalist", x: 19, y: 15.8, size: "sm", bg: "#ad46fb", color: "#fff", rot: -4 },
+    { label: "#hero", x: 78.8, y: 14, size: "xs", bg: "#f845fa", color: "#fff", rot: 8 },
+    { label: "#3d", x: 5.7, y: 39.8, size: "base", bg: "transparent", color: "#57f0e2", rot: 10, outline: true },
+    { label: "#fonts", x: 89.7, y: 33.9, size: "xs", bg: "transparent", color: "#eaf454", rot: -8, outline: true },
+    { label: "#gradients", x: 13.9, y: 62.8, size: "sm", bg: "transparent", color: "#fbb591", rot: 4, outline: true },
+    { label: "#minimal", x: 84.9, y: 54.7, size: "sm", bg: "rgb(240,143,203)", color: "#fff", rot: -5 },
+    { label: "#scroll", x: 7.8, y: 79.2, size: "xs", bg: "transparent", color: "#f5e674", rot: -4, outline: true },
+    { label: "#dark-mode", x: 91.5, y: 74.7, size: "sm", bg: "transparent", color: "#ad46fb", rot: -6, outline: true },
+    { label: "#cards", x: 21.7, y: 85.9, size: "xs", bg: "#57f0e2", color: "#fff", rot: 2 },
+    { label: "#bento", x: 77.7, y: 87.7, size: "base", bg: "transparent", color: "#f845fa", rot: -3, outline: true },
   ],
+
   tagsBodyBefore: "Or add your own. ",
   tagsBodyPixel: "Custom tags",
   tagsBodyAfter: " let you sort things the way your brain works — and they team up with Natural Search.",
@@ -252,6 +254,8 @@ export const story = {
       "Detected GSAP in /js/main.min.js",
       "Detected Framer Motion via React props",
       "Detected Geist family via @font-face",
+      "Detected Lenis smooth scroll",
+      "Detected Three.js r160 (WebGL)",
       "Analysis complete · 2.4s",
     ],
   },
@@ -269,8 +273,15 @@ export const story = {
   mcpSecondary: "How MCP works",
   mcpWindowTitle: "Assistant · moodkeep MCP",
   mcpPrompt: "pull every brutalist reference I've saved",
+  mcpAssistant: "Assistant",
+  mcpTool: "search_library(\"brutalist\")",
   mcpReply: "Found 3 matches across your library:",
-  mcpResult: "1. northwind.studio — website · 3d ago",
+  mcpResults: [
+    "1. northwind.studio — website · 3d ago",
+    "2. Raw grid hero — section · 1w ago",
+    "3. concrete-type.png — image · 2w ago",
+  ],
+  mcpFollowup: "Want me to pull any of these into context?",
 };
 
 export const testimonials = {
@@ -319,7 +330,7 @@ export const pricing = {
     {
       name: "Basic",
       description: "Everything you need to start your library.",
-      monthly: "$4",
+      monthly: "$3",
       yearly: "$3",
       unit: "/mo",
       cta: "Get Basic",
@@ -330,8 +341,8 @@ export const pricing = {
         { b: "Screen recordings", t: " of up to 60 seconds, with AI title, description, tags and category", preview: true },
         { b: "Unlimited canvases", t: ": endless moodboards, built from anything you kept", preview: true },
         { b: "Unlimited", t: " saves: websites, links and your own files up to 200 MB, including images, video, audio, fonts and PDFs" },
-        { b: "Export", t: " your full workspace whenever you like" },
-        { b: "Unlimited", t: " analyses in app and extension", preview: true },
+        { b: "Export", t: " your whole workspace anytime" },
+        { b: "Unlimited", t: " analyses in app and via extension", preview: true },
         { b: "", t: "Browser extension (single + bulk save)" },
         { b: "Full access", t: " to the curated websites feed" },
         { b: "Unlimited", t: " workspaces, folders & tags" },
@@ -353,7 +364,7 @@ export const pricing = {
       features: [
         { b: "", t: "Everything in Basic" },
         { b: "Full access", t: " to curated UIs from around the web" },
-        { b: "Unlimited MCP", t: " for your AI tools (Claude, Cursor and more)", link: "See all capabilities" },
+        { b: "Unlimited MCP", t: " for your AI tools (Claude, Cursor and more)", link: "See capabilities" },
         { b: "10 GB", t: " of storage, with more available to buy" },
         { b: "Priority support", t: "" },
         { b: "Early access", t: " to upcoming features" },
@@ -362,7 +373,7 @@ export const pricing = {
     {
       name: "Team",
       description: "For studios and design teams. Minimum of 2 seats.",
-      monthly: "$9",
+      monthly: "$10",
       yearly: "$8",
       unit: "/seat/mo",
       cta: "Get team membership",
@@ -406,35 +417,35 @@ export const faq = {
   items: [
     {
       q: "Who is this platform for?",
-      a: "Anyone working where code and design overlap: designers who code, developers who care about craft, and studios that need one tidy home for references, assets and notes across every client project.",
+      a: "Anyone working where code and design overlap: designers who code, developers who care about craft, and studios that keep references, assets and notes for all of their client work.",
     },
     {
       q: `What exactly is ${site.domain}?`,
-      a: "A workspace for designers and creative developers, with a curated library of more than a thousand real websites and thousands of UI elements, plus your own saves, moodboards, notes and an analyzer that explains how sites are built. Everything is searchable by meaning.",
+      a: "A workspace for designers and creative developers. It pairs a curated library of more than a thousand live websites and thousands of UI elements with your own saves, moodboards, written pages and an analyzer that explains how sites are built. Everything you keep is searchable by meaning, not just by name.",
     },
     {
       q: "What can I save here?",
-      a: "Whole websites, with their tech stack and fonts detected. Single sections and screen recordings of up to a minute. Images, video, audio, fonts, PDFs and other files up to 200 MB. Links and notes. Every save gets a title, description, tags and a category automatically.",
+      a: "Whole websites, with their tech stack and fonts detected automatically. Single sections and screen recordings of up to a minute. Images, video, audio, fonts, PDFs and other files up to 200 MB. Links and notes too. Every save gets a title, a description, tags and a short category written for it by our AI model.",
     },
     {
       q: "What's the curated library?",
-      a: "A hand-picked gallery of over a thousand live websites with their fonts and stack, plus Elements: thousands of UI sections, interactions and motion pieces from real sites, sorted by pattern, named by technique and credited to the people who made them.",
+      a: "A hand-picked gallery of more than a thousand live websites with their fonts and stack listed, plus Elements: thousands of UI sections, interactions and motion pieces from real sites, sorted by pattern, named by technique and credited to the people who actually made them.",
     },
     {
       q: 'What does "analyzing a website" mean?',
-      a: "Sign in, paste a URL, and we extract the recipe: framework (Next.js, Astro, plain HTML), animation libraries, 3D tools, smooth-scroll setup and fonts. Save the result to a folder and come back to it whenever you need it.",
+      a: "Sign in, paste a URL, and we pull out the recipe: framework (Next.js, Astro, plain HTML), animation libraries, 3D tools, smooth-scroll setup and fonts. Save the result to a folder and revisit it whenever you want.",
     },
     {
       q: "Can I share my work publicly?",
-      a: "Yes. Switch on a public profile with your avatar, tagline, links and any folders you choose to publish. Use it as a portfolio, a reading list or a collection of references. Everything else stays private until you decide otherwise, and you can unpublish at any time.",
+      a: "Yes. Switch on a public profile at moodkeep.app/creator/you, with your avatar, tagline, links and any folders you choose to publish. Use it as a portfolio, a reading list or a shared collection of references for your team or students. Everything else stays private until you decide otherwise, and you can unpublish a folder at any time with a single switch from its settings panel, and links to it will stop working right away.",
     },
     {
       q: "How does MCP work here?",
-      a: "Connect Claude, Cursor or another MCP client once, over OAuth. Your AI tool can then search your saves, pull references and read your notes while it works, so the context you collected follows you into every build.",
+      a: "Connect Claude, Cursor or another MCP client once, over OAuth. Your AI tool can then search your saves, pull references, read your pages and notes and open the analysis of any site while it works, so the context you collected follows you into every build. Usage counts toward the monthly call limit included in your plan.",
     },
     {
       q: "What's the text editor (Pages)?",
-      a: "A block-based Markdown editor with drag-and-drop blocks, code blocks, embeds, headings, lists, quotes and to-dos. Pages live next to the assets they describe, so briefs and case studies stay with the work.",
+      a: "A block-based Markdown editor with drag-and-drop blocks, code blocks, embeds, headings, lists, quotes and to-dos. Pages live right next to the assets they describe, so briefs, notes and case studies always stay with the work.",
     },
   ],
 };
@@ -457,7 +468,7 @@ export const footer = {
   columns: [
     { title: "Product", links: ["Canvas", "MCP", "Analyze", "Extension"] },
     { title: "Resources", links: ["Membership", "Changelog", "Affiliate program", "Guides"] },
-    { title: "Compare", links: ["vs Bookmarks", "vs Folders", "vs Notes apps", "vs Cloud drives", "Alternatives"] },
+    { title: "Compare", links: ["vs Pins", "vs Folders", "vs Notes", "vs Drives", "Alternatives"] },
     { title: "Follow", links: ["LinkedIn", "X", "YouTube", "Threads", "TikTok"] },
   ],
   badges: 4,
