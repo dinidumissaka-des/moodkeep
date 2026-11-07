@@ -39,7 +39,7 @@ export function Hero() {
   const oDesign = fadeWindow(t, 1.39, 1.47, 1.63, 1.7);
   const oCreatives = fadeWindow(t, 1.7, 1.76, 2.0, 2.08);
   const oProblem = ramp(t, 2.08, 2.15);
-  const darken = ramp(t, 2.2, 2.72);
+  const darken = ramp(t, 2.44, 2.72);
 
   const devChars = Math.round(ramp(t, 1.12, 1.3) * hero.phases.developers.length);
   const brandSpacing = 0.275 - 0.3 * ramp(t, 0.62, 0.74); // em, collapses as it fades in

@@ -5,6 +5,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { testimonials } from "@/config/site";
 import { AsciiCanvas } from "@/components/ui/ascii-canvas";
 import { GenericSocialIcon } from "@/components/ui/icons";
+import { useMediaQuery } from "@/lib/use-scroll";
 
 const AUTOPLAY_MS = 6000;
 const items = testimonials.items;
@@ -20,6 +21,8 @@ export function Testimonials() {
   const [animate, setAnimate] = useState(true);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const isLg = useMediaQuery("(min-width: 1024px)");
+  const visibleCount = isLg ? 2 : 1;
   const [cycle, setCycle] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
@@ -64,6 +67,8 @@ export function Testimonials() {
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
+    // Let links/buttons inside cards receive their own clicks.
+    if ((e.target as HTMLElement).closest("a,button")) return;
     dragStart.current = e.clientX;
     setDragging(true);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -153,6 +158,7 @@ export function Testimonials() {
             {all.map((it, k) => (
               <blockquote
                 key={k}
+                inert={k < index || k >= index + visibleCount}
                 className="mr-[var(--card-gap)] w-[var(--card-w)] shrink-0 select-none"
               >
                 <div className="group/card relative flex h-full min-h-[422px] flex-col md:min-h-[292px] lg:min-h-[340px] justify-between overflow-hidden rounded-xs border border-border/60 bg-background/25 p-6 backdrop-blur-md transition-all duration-300 lg:p-8">

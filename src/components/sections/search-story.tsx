@@ -104,7 +104,7 @@ function SearchBar({ text, showCaret, glow, focus }: { text: string; showCaret: 
 }
 
 const MODAL_W = 987;
-const MODAL_H = 538;
+const MODAL_H = 539;
 
 function TagChip({ tag, committed, size = "sm" }: { tag: string; committed: boolean; size?: "sm" | "lg" }) {
   return (
@@ -186,7 +186,7 @@ function ResultModal({ tag, tagBox, committed, stacked }: { tag: string; tagBox:
           {info}
         </div>
       )}
-      <div className="flex h-6 shrink-0 items-center justify-center gap-5 border-t border-border font-code text-[8px] tracking-wider text-muted-foreground">
+      <div className="flex h-10 shrink-0 items-center justify-center gap-5 border-t border-border font-code text-[8px] tracking-wider text-muted-foreground">
         {r.footer.map((f) => (
           <span key={f}>{f}</span>
         ))}
@@ -341,17 +341,19 @@ export function SearchStory() {
   const mW = interp(t, [[2.818, 264], [3.484, 687], [3.984, 987], [4.5, 1255], [4.65, 1276]]);
   const mCx = interp(t, [[2.818, 720], [3.484, 720], [3.65, 682], [3.817, 612], [3.984, 544], [4.15, 475], [4.317, 406], [4.48, 337], [4.65, 320]]);
   const mCy = interp(t, [[2.818, 450], [3.484, 450], [3.65, 467], [3.817, 502], [3.984, 538], [4.15, 573], [4.317, 607], [4.48, 643], [4.65, 652]]);
-  const oModal =
-    interp(t, [[2.818, 0], [2.98, 0.15], [3.15, 0.4], [3.32, 0.6], [3.484, 0.85], [3.65, 1]]) *
+  const oModal = !isLg
+    ? interp(t, [[2.95, 0], [3.1, 0.37], [3.4, 0.78], [3.69, 1]]) * interp(t, [[5.7, 1], [6.0, 0]])
+    : interp(t, [[2.818, 0], [2.98, 0.15], [3.15, 0.4], [3.32, 0.6], [3.484, 0.85], [3.65, 1]]) *
     interp(t, [[5.65, 1], [5.82, 0.62], [5.98, 0.05], [6.0, 0]]);
   const tagBox = t > 4.62;
   const tag = typed(story.result.tagTyped, ramp(t, 4.72, 5.42));
   const committed = t > 5.5;
 
   // stacked (mobile/tablet) modal: small grow, no pan
-  const stW = Math.min(vw - 40, isMd ? 380 : 340);
-  const stScale = interp(t, [[2.818, 0.88], [3.484, 1], [4.18, 1], [5.07, 1.34], [5.8, 1.6]]);
-  const stY = interp(t, [[4.18, 0], [5.07, -150], [5.8, -250]]) * sy;
+  const stW = Math.min(vw - 40, isMd ? 380 : 320);
+  // sampled at 390×844: 320px wide until t=4.52, then grows to 448px by t=5.7 while rising to the top
+  const stScale = interp(t, [[3.1, 0.88], [3.85, 1], [4.52, 1], [4.82, 1.1125], [5.11, 1.228], [5.41, 1.34], [5.7, 1.4]]);
+  const stY = interp(t, [[4.52, 0], [4.82, -52], [5.11, -103], [5.41, -154], [5.7, -180]]) * sy;
 
   // D: tags (fade in place); the committed chip stays where the modal chip was
   const oTags = fadeWindow(t, 5.85, 6.25, 6.5, 6.8);

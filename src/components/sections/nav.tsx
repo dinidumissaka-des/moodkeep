@@ -29,6 +29,18 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // Horizontal offset/width that keep the menu inside the viewport (16px gutter), like the reference's collision handling.
+  const [menuBox, setMenuBox] = useState({ left: 0, width: 320 });
+  const toggleMenu = () => {
+    const btn = menuRef.current;
+    if (btn && !open) {
+      const vw = document.documentElement.clientWidth;
+      const width = Math.min(320, vw - 32);
+      const x = btn.getBoundingClientRect().left;
+      setMenuBox({ left: Math.min(0, vw - 16 - width - x), width });
+    }
+    setOpen((o) => !o);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 64);
@@ -90,8 +102,8 @@ export function Nav() {
               aria-haspopup="menu"
               aria-expanded={open}
               data-state={open ? "open" : "closed"}
-              onClick={() => setOpen((o) => !o)}
-              className="group inline-flex items-center gap-1 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground data-[state=open]:text-foreground"
+              onClick={toggleMenu}
+              className="group inline-flex items-center gap-1 rounded-xs text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:text-foreground"
             >
               {nav.toolsLabel}
               <ChevronDown className="h-3 w-3 transition-transform duration-200 group-data-[state=open]:rotate-180" />
@@ -99,7 +111,8 @@ export function Nav() {
             {open && (
               <div
                 role="menu"
-                className="absolute left-0 top-12 z-[999] w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xs border border-zinc-700/50 bg-zinc-950/90 p-1 text-popover-foreground backdrop-blur-md animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150"
+                style={{ left: menuBox.left, width: menuBox.width }}
+                className="absolute top-12 z-[999] overflow-hidden rounded-xs border border-zinc-700/50 bg-zinc-950/90 p-1 text-popover-foreground backdrop-blur-md animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150"
               >
                 {nav.tools.map((t) => (
                   <a
