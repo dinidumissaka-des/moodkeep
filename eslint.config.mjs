@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Offline asset generator (CommonJS, run manually)
+    "scripts/**",
   ]),
 ]);
 
