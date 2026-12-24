@@ -1,5 +1,5 @@
 /* The telling: sound, captions, and what each scene lets you do. */
-const say = $('#say'), act = $('#act'), path = $('#path'), lens = $('#lens');
+const say = $('#say');
 const voice = new Audio(), hum = new Audio('ambience.mp3');
 hum.loop = true; hum.volume = .35; voice.preload = 'auto';
 /* Load the whole recording first, so that jumping between scenes works on any server. */
@@ -22,7 +22,7 @@ function play(from, to, onTime, onEnd) {
   };
   me.tick = tick; me.timer = setInterval(tick, 40);
   if (!me.silent) {
-    const start = () => { if (run !== me) return; voice.currentTime = from; voice.play().catch(() => { if (run === me) { me.silent = true; me.last = performance.now(); } }); };
+    const start = () => { if (run !== me) return; voice.currentTime = from; if (!me.paused) voice.play().catch(e => { if (run === me && e.name !== 'AbortError') { me.silent = true; me.last = performance.now(); } }); };
     voice.readyState ? start() : (voice.addEventListener('loadedmetadata', start, { once: true }), voice.addEventListener('error', () => { me.silent = true; me.last = performance.now(); }, { once: true }));
   }
   return me;
@@ -54,21 +54,14 @@ function caption(words) {
 }
 const speak = text => say.replaceChildren(el('div', {}, el('span', { className: 'on', textContent: text })));
 
-/* ---------- moving through the story ---------- */
-function buildPath() {
-  path.replaceChildren(...story.scenes.map((c, i) => {
-    const L = LAYERS[c.layer], b = el('button', { css: `--c:${L.colour}`, ariaLabel: `${i + 1}. ${L.name}`, title: L.name, onclick: () => tell(i, guided) });
-    b.innerHTML = icon(c.layer) + `<span>${L.short}</span>`; return b;
-  }));
-}
-function mark(i, p) { [...path.children].forEach((b, k) => { b.setAttribute('aria-current', k === i); if (k === i) b.style.setProperty('--p', p); }); }
+/* ---------- moving through the story: the picture is the only control ---------- */
+const bar = (id, text) => { const b = $('#' + id); b.hidden = !text; if (text) b.textContent = text; };
 function enter() {
   $('#cover').hidden = true; dock.hidden = $('#bar').hidden = false;
-  $('#path').hidden = false; buildPath();
   if (story.audio && voice.dataset.src !== story.audio) { voice.src = voice.dataset.src = story.audio; }
   if (!muted) hum.play().catch(() => {});
 }
-function tidy() { stop(); clearPins(); lens.hidden = true; lens.replaceChildren(); lens.className = ''; act.replaceChildren(); }
+function tidy() { stop(); clearPins(); beckon(null); $('#whole').hidden = false; bar('pause'); bar('more'); }
 const cracked = yes => { const w = $('.whole', poster); if (w) w.style.opacity = yes ? 0 : 1; };
 
 function begin() {
@@ -77,46 +70,55 @@ function begin() {
 }
 function tell(i, inOrder) {
   tidy(); mode = 'tell'; at = i; guided = inOrder;
-  const c = story.scenes[i], L = LAYERS[c.layer];
+  const c = story.scenes[i];
   seen.add(i); if (guided) light([...seen]);
   if (i) mist(false);
   if (c.crackAt) cracked(false); else if (i > 3 || !guided) cracked(true);
   let snapped = false;
   const cap = caption(c.words);
-  const pause = el('button', { className: 'soft', textContent: 'Pause', onclick: () => {
-    const r = run; if (!r) return;
-    r.paused = !r.paused; if (!r.silent) r.paused ? voice.pause() : voice.play();
-    pause.textContent = r.paused ? 'Play' : 'Pause';
-  } });
-  act.append(pause, el('button', { className: 'soft next', textContent: 'Skip to the picture', onclick: () => { if (c.crackAt) cracked(true); touch(i); } }));
+  say.removeAttribute('aria-live'); bar('pause', 'Pause');
   cap(c.from); fly(story.rects[i], i || !guided ? 2400 : 3400);
   play(c.from, c.to, t => {
-    cap(t); mark(i, Math.min(1, (t - c.from) / (c.to - c.from)));
+    cap(t);
     if (c.crackAt && !snapped && t >= c.crackAt) { snapped = true; cracked(true); crackSound(); poster.classList.add('jolt'); setTimeout(() => poster.classList.remove('jolt'), 500); }
   }, () => touch(i));
-  mark(i, 0); say.setAttribute('aria-label', L.name);
 }
 function touch(i) {
-  tidy(); mode = 'touch'; at = i; mark(i, 1);
-  const c = story.scenes[i], last = i === story.scenes.length - 1;
-  const next = el('button', { className: 'soft next', textContent: !guided ? 'Back to the whole picture' : last ? 'See the whole picture' : 'Continue', onclick: () => !guided || last ? whole(guided) : tell(i + 1, true) });
-  const again = el('button', { className: 'soft', textContent: 'Hear it again', onclick: () => tell(i, guided) });
-  const done = text => { speak(text ?? c.done); next.className = 'main next'; };
+  tidy(); mode = 'touch'; at = i;
+  const c = story.scenes[i], next = story.scenes[i + 1];
+  if (c.crackAt) cracked(true);
+  say.setAttribute('aria-live', 'polite'); bar('pause', 'Hear again');
   speak(c.ask);
-  ACTS[c.act](c, done, act);
-  act.append(again, next);
-  fly(story.rects[i], 700);
+  beckon(next ? { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : story.marks[i + 1], label: `Go on to ${LAYERS[next.layer].name}`, inner: icon(next.layer), colour: LAYERS[next.layer].colour, go: () => tell(i + 1, guided) }
+    : { at: [W / 2, 0], label: 'See the whole picture', inner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', colour: '#a94a31', go: () => whole(true) });
+  ACTS[c.act](c, text => { speak(text ?? c.done); ready(); });
+  fly(c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : story.rects[i], 900);
 }
+const ready = () => beckoning?.classList.add('ready');
 function whole(finished) {
-  tidy(); mode = 'explore'; guided = false; light('all'); cracked(true); mist(false); mark(-1, 0);
-  speak(finished ? 'All of it, in one picture. Touch any mark to go back to that part.' : 'Touch any mark to hear that part. Drag to move, pinch or scroll to come closer.');
+  tidy(); $('#whole').hidden = true; mode = 'explore'; guided = false; light('all'); cracked(true); mist(false);
+  say.setAttribute('aria-live', 'polite');
+  speak(finished ? 'All of it, in one picture. Touch any part to go back to it.' : 'Touch any part of the picture to hear it. Drag to move, pinch or scroll to come closer.');
   story.scenes.forEach((c, i) => { const [x, y] = story.marks[i], L = LAYERS[c.layer]; poster.append(pinAt(x, y, L.name, icon(c.layer), L.colour, () => tell(i, false))); });
-  act.append(el('button', { className: finished ? 'soft' : 'main', textContent: finished ? 'Start again' : 'Tell me the story', onclick: begin }));
-  if (finished) act.append(el('button', { className: 'main next', textContent: 'Tell a memory of your own', onclick: openStudio }));
+  if (story.mine && canShare() && !sharedAs(story.id)) { bar('more', 'Share this memory'); $('#more').onclick = () => askToShare(story.mine); }
+  else if (finished) { bar('more', 'Tell your own'); $('#more').onclick = openStudio; }
   fly(wholeRect(), 2600);
 }
-function cover() {
-  stop(); show(SAMPLE); tidy(); hum.pause(); mode = 'cover'; $('#cover').hidden = false; dock.hidden = $('#bar').hidden = true;
+/* A tap on the drawing itself: go to that part, or, on the part being told, stop listening and start touching. */
+function tapped(x, y) {
+  let k = 0, near = Infinity;
+  story.marks.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - y); if (d < near) [k, near] = [i, d]; });
+  const [a, b, w, h] = story.rects[at] || [], here = mode !== 'explore' && x > a && x < a + w && y > b && y < b + h;
+  if (!here) tell(k, guided);
+  else if (mode === 'tell') touch(at);
+  else { poster.classList.remove('hint'); void poster.offsetWidth; poster.classList.add('hint'); }
+}
+const SAMPLE_COVER = ['#coverTitle', '#coverText', '#credit', '#begin'].map(q => [q, $(q).textContent]);
+function cover(other, keepWords) {
+  if (!other) { opening = null; if (location.hash) location.hash = ''; }
+  if (!keepWords) { SAMPLE_COVER.forEach(([q, t]) => $(q).textContent = t); $('#begin').disabled = false; }
+  stop(); show(other || SAMPLE); tidy();
+  if (story.audio && voice.dataset.src !== story.audio) voice.src = voice.dataset.src = story.audio; hum.pause(); mode = 'cover'; $('#cover').hidden = false; dock.hidden = $('#bar').hidden = true;
   light('all'); cracked(true); fly(wholeRect(), 0); listOwn();
 }
 
@@ -143,97 +145,77 @@ function mist(on) {
     if (cells.size > 15) { mist(false); wiped(); }
   };
   c.onpointerleave = () => was = null;
+  c.tabIndex = 0; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mist(false); wiped(); } };
 }
 
-function pinsFor(c, inner, done) {
-  let left = c.pins.length;
-  c.pins.forEach((p, k) => {
-    const b = pinAt(OX + p.x, OY + p.y, `Look closer, ${k + 1} of ${c.pins.length}`, inner, LAYERS[c.layer].colour, () => {
-      if (!b.classList.contains('seen')) { b.classList.add('seen'); left--; }
-      speak(p.text); if (!left) act.querySelector('.next').className = 'main next';
-      if (p.clip && !muted) play(p.clip[0], p.clip[1], () => {});
-    });
+/* Things in the drawing that answer. Each: { x, y, w, h (or none, for a flower), text, clip }. */
+function things(c, list, found) {
+  const left = new Set(list);
+  list.forEach(p => {
+    const go = () => {
+      b.classList.add('seen'); left.delete(p); speak(p.text);
+      if (p.clip && !muted) play(p.clip[0], p.clip[1], () => {}, () => {});
+      found(p, left.size, b);
+    };
+    const b = p.w ? spotAt(OX + p.x, OY + p.y, p.w, p.h, p.name, go) : pinAt(OX + p.x, OY + p.y, p.name || 'A jasmine flower', FLOWER, LAYERS[c.layer].colour, go);
     poster.append(b);
   });
-}
-function openLens(...kids) {
-  const r = room(), d = Math.min(r.h - 90, r.w - 90, 520);
-  lens.style.cssText = `width:${d}px;height:${d}px;top:${r.y + r.h / 2}px`; lens.replaceChildren(...kids); lens.hidden = false;
 }
 
 const ACTS = {
   mist(c, done) {
     const m = $('.mistc', poster);
     if (m.hidden || m.style.opacity === '0') return done();
-    const clear = el('button', { className: 'soft', textContent: 'Clear it for me', onclick: () => { mist(false); wiped(); } });
-    wiped = () => { clear.remove(); if (mode === 'touch') done(); }; act.append(clear);
+    wiped = () => { if (mode === 'touch') done(); };
   },
-  flowers(c, done) { pinsFor(c, FLOWER, done); },
-  pins(c, done) { pinsFor(c, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>', done); },
+  find(c) { things(c, c.pins, (p, left) => { if (!left) ready(); }); },
+  choose(c, done) { things(c, c.pins, (p, left, b) => { if (p.right) { done(p.text); b.classList.add('right'); } }); },
 
+  /* four baskets, each put on the fire at a different time */
+  steam(c, done) {
+    things(c, c.pins, (p, left, b) => {
+      poster.querySelectorAll('.close').forEach(e => e.remove());
+      poster.append(el('img', { className: 'close', src: p.look, alt: '', css: box(OX + 490, OY + 1352, 190, 190) }));
+      if (p.right) { done(p.text); b.classList.add('right'); }
+    });
+  },
+
+  /* hold the press in the girl’s hands: strings fall on to the mat below it */
   press(c, done) {
-    const cv = el('canvas', { width: 800, height: 800 }), g = cv.getContext('2d');
-    openLens(el('img', { src: 'mat.webp', alt: 'An empty cane mat' }), cv);
+    const at = box(OX + 660, OY + 715, 216, 135), pile = el('canvas', { className: 'work', width: 864, height: 540, css: at }), fall = el('canvas', { className: 'work', width: 864, height: 540, css: at });
+    const mat = el('img', { className: 'work', src: 'mat.webp', alt: '', css: box(OX + 666, OY + 760, 204, 86) + 'border-radius:50%' });
+    const g = pile.getContext('2d'), f = fall.getContext('2d'), strands = [0, 1, 2, 3, 4];             // five holes, five strings at once
     let p = 0, a = 0, hold = false, busy = false, last = 0;
-    const spot = k => { const b = a + k * 1.257, R = 268 * Math.sqrt(p) * (1 - .13 * (k % 3)), w = a * 4.3 + k * 2.1, r = 26 + 40 * p; return [400 + Math.cos(b) * R + Math.cos(w) * r, 400 + Math.sin(b) * R + Math.sin(w) * r]; };
-    const strands = [0, 1, 2, 3, 4];             // five holes of the press, five strings at once
-    const reset = () => { p = 0; a = 0; busy = false; g.clearRect(0, 0, 800, 800); lens.classList.remove('squash'); };
-    const flat = () => { hold = false; busy = true; lens.classList.add('squash'); speak('Too much. They’ve gone flat. Try again, and let go a little sooner.'); setTimeout(() => { if (cv.isConnected) reset(); }, 1500); };
+    const spot = k => { const b = a + k * 1.257, R = .78 * Math.sqrt(p) * (1 - .13 * (k % 3)), w = a * 4.3 + k * 2.1, r = .08 + .11 * p; return [432 + 318 * (Math.cos(b) * R + Math.cos(w) * r), 346 + 112 * (Math.sin(b) * R + Math.sin(w) * r) - 26 * p * (1 - R)]; };
+    const reset = () => { p = 0; a = 0; busy = false; g.clearRect(0, 0, 864, 540); pile.classList.remove('flat'); };
+    const line = (x, lines, w) => { x.lineJoin = 'round'; for (const [k, s] of [[w + 3, '#a57c6c'], [w, '#fffaf0']]) { x.lineWidth = k; x.strokeStyle = s; x.lineCap = k === w ? 'round' : 'butt'; x.beginPath(); lines.forEach(l => l.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q))); x.stroke(); } };
+    const flat = () => { hold = false; busy = true; f.clearRect(0, 0, 864, 540); pile.classList.add('flat'); speak('Too much. They’ve gone flat. Try again, and let go a little sooner.'); setTimeout(() => { if (pile.isConnected) reset(); }, 1500); };
     const frame = now => {
-      if (!cv.isConnected || !hold) return;
+      if (!pile.isConnected || !hold) return;
       const dt = Math.min(50, now - last); last = now;
       const lines = strands.map(k => [spot(k)]);
       for (let i = 0; i < 9; i++) { p += dt / 9 / 3400; a += dt / 9 * .0125; strands.forEach(k => lines[k].push(spot(k))); }
-      g.lineJoin = 'round';
-      for (const [w, s, cap] of [[12, '#a57c6c', 'butt'], [9, '#fffaf0', 'round']]) { g.lineWidth = w; g.strokeStyle = s; g.lineCap = cap; g.beginPath(); lines.forEach(l => l.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q))); g.stroke(); }
+      line(g, lines, 7);
+      f.clearRect(0, 0, 864, 540);
+      line(f, strands.map(k => { const [x, y] = spot(k), x0 = 362 + k * 35; return Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [x0 + (x - x0) * t * t * t, 10 + (y - 10) * t]; }); }), 7);
       if (p > 1.16) return flat();
       requestAnimationFrame(frame);
     };
-    const go = () => { if (busy || hold) return; if (p > .62) reset(); hold = true; last = performance.now(); requestAnimationFrame(frame); };
-    const let_ = () => { if (!hold) return; hold = false; p > .62 ? done() : speak('Keep going. The mat still has room.'); };
-    const b = el('button', { className: 'main', textContent: 'Hold to press' });
-    for (const t of [b, lens]) { t.onpointerdown = e => { t.setPointerCapture(e.pointerId); go(); }; t.onpointerup = t.onpointercancel = let_; }
-    b.oncontextmenu = lens.oncontextmenu = e => e.preventDefault();
-    b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); go(); } };
-    b.onkeyup = b.onblur = let_;
-    act.append(b);
+    const go = () => { if (busy || hold) return; if (p > .62) reset(); hold = true; last = performance.now(); b.classList.add('seen'); requestAnimationFrame(frame); };
+    const letGo = () => { if (!hold) return; hold = false; f.clearRect(0, 0, 864, 540); p > .62 ? done() : speak('Keep going. The mat still has room.'); };
+    const b = spotAt(OX + 768, OY + 700, 170, 290, 'Hold the press', () => {});
+    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); go(); }; b.onpointerup = b.onpointercancel = b.onblur = letGo;
+    b.oncontextmenu = e => e.preventDefault();
+    b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); go(); } }; b.onkeyup = letGo;
+    poster.append(mat, pile, fall, b);
   },
 
-  choose(c, done) {
-    c.options.forEach(([label, reply, right]) => act.append(el('button', { className: 'soft', textContent: label, onclick: () => {
-      if (!right) return speak(reply);
-      done(); clearPins(); poster.append(el('div', { className: 'glow', css: 'position:absolute;' + box(OX + 645, OY + 825, 310, 395) }));
-    } })));
-  },
-
-  steam(c, done) {
-    const pics = [1, 2, 3, 4].map(n => el('img', { src: `steam-${n}.webp`, alt: '' }));
-    openLens(...pics);
-    const s = el('input', { type: 'range', id: 'steam', min: 0, max: 3, step: .01, value: 0, ariaLabel: 'Time in the steamer' });
-    const paint = () => { const v = +s.value; pics.forEach((p, i) => p.style.opacity = i <= v ? 1 : Math.max(0, v - i + 1)); };
-    s.oninput = () => { paint(); const g = c.stages[Math.round(s.value)]; speak(`${g[0]}. ${g[1]}`); s.setAttribute('aria-valuetext', g[0]); };
-    paint();
-    act.append(s, el('button', { className: 'main', textContent: 'Take them out', onclick: () => {
-      const k = Math.round(s.value);
-      if (k === 2) { lens.classList.remove('squash'); void lens.offsetWidth; lens.classList.add('squash'); done(); }
-      else speak(k < 2 ? 'Look again. They still shine, so they need more steam.' : 'Too long. They have gone dry and stiff. Go back a little.');
-    } }));
-  },
-
-  change(c, done) {
-    const on = new Set();
-    c.changes.forEach(([label, text], k) => { const b = el('button', { className: 'soft sw', textContent: label, onclick: () => {
-      const now = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', now); on.add(k);
-      now ? speak(text) : speak(c.done); if (on.size === 2) act.querySelector('.next').className = 'main next';
-    } }); b.setAttribute('aria-pressed', false); act.append(b); });
-  },
-
+  /* a contributed photo: touch it to come closer, touch again to step back */
   photo(c, done) {
-    const [x, y] = story.marks[c.i];
+    const [x, y] = story.marks[c.i]; let close = false;
     if (!c.photo) return done();
-    poster.append(pinAt(x, y, 'Look closer at the photo', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>', LAYERS[c.layer].colour, () => {
-      openLens(el('img', { src: c.photo, alt: 'Photo for this moment', css: 'inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%' })); done(c.text);
-    }));
+    const b = spotAt(x, y, 390, 450, 'Look closer at the photo', () => { close = !close; b.classList.add('seen'); fly(close ? [x - 215, y - 245, 430, 490] : story.rects[c.i], 900); done(c.text); });
+    poster.append(b);
   },
 };
 
@@ -241,6 +223,11 @@ const ACTS = {
 SAMPLE.scenes.forEach(c => c.words = SAMPLE.words.filter(w => w[1] >= c.from && w[1] < c.to));
 $('#begin').onclick = begin;
 $('#explore').onclick = () => { enter(); whole(false); };
-$('#home').onclick = cover;
+$('#home').onclick = () => cover();
 $('#whole').onclick = () => whole(false);
+$('#pause').onclick = () => {
+  const r = run; if (mode !== 'tell') return tell(at, guided); if (!r) return;
+  r.paused = !r.paused; if (!r.silent) r.paused ? voice.pause() : voice.play();
+  bar('pause', r.paused ? 'Play' : 'Pause');
+};
 $('#mute').onclick = e => { muted = !muted; voice.muted = muted; muted ? hum.pause() : hum.play().catch(() => {}); e.target.textContent = muted ? 'Sound off' : 'Sound on'; e.target.setAttribute('aria-pressed', muted); };

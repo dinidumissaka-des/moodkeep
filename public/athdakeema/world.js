@@ -41,7 +41,7 @@ function place() {
     cam.y = H * s > r.y + r.h ? Math.min(H - down, Math.max(up, cam.y)) : H / 2;
   }
   world.style.transform = `translate(${r.x + r.w / 2 - cam.x * s}px,${r.y + r.h / 2 - cam.y * s}px) scale(${s})`;
-  world.style.setProperty('--pin', 1 / s);
+  world.style.setProperty('--pin', 1 / s); steer();
 }
 function goal(rect) { const r = room(); return { x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2, s: Math.min(r.w / rect[2], r.h / rect[3]) }; }
 function fly(rect, ms = 2200) {
@@ -59,11 +59,25 @@ function fly(rect, ms = 2200) {
   };
   flight = requestAnimationFrame(step);
 }
+/* The next part of the story calls from its own place in the picture, or from the edge of the screen nearest to it. */
+let beckoning = null, toward = null;
+function beckon(n) {
+  beckoning?.remove(); beckoning = toward = null; if (!n) return;
+  toward = n.at; beckoning = el('button', { className: 'pin beckon', ariaLabel: n.label, css: `--c:${n.colour}`, onclick: n.go });
+  beckoning.innerHTML = `<b></b><i>${n.inner}</i>`; stage.append(beckoning); steer();
+}
+function steer() {
+  if (!beckoning) return;
+  const r = room(), x = r.x + r.w / 2 + (toward[0] - cam.x) * cam.s, y = r.y + r.h / 2 + (toward[1] - cam.y) * cam.s;
+  const a = Math.min(innerWidth - 46, Math.max(46, x)), b = Math.min(r.y + r.h - 26, Math.max(r.y + 40, y));
+  beckoning.style.left = a + 'px'; beckoning.style.top = b + 'px';
+  beckoning.classList.toggle('off', Math.hypot(x - a, y - b) > 4); beckoning.style.setProperty('--turn', Math.atan2(y - b, x - a) + 'rad');
+}
 const wholeRect = () => [0, 0, W, H];
 addEventListener('resize', () => lastAim && fly(lastAim, 0));
 
 { // drag, pinch and wheel
-  const down = new Map(); let gap = 0;
+  const down = new Map(); let gap = 0, tap = null;
   const zoom = (k, x, y) => {
     const r = room(), px = (x - r.x - r.w / 2) / cam.s, py = (y - r.y - r.h / 2) / cam.s;
     const s = Math.min(4, Math.max(goal(wholeRect()).s * .9, cam.s * k)), f = 1 - cam.s / s;
@@ -73,14 +87,17 @@ addEventListener('resize', () => lastAim && fly(lastAim, 0));
     if (onCover() || e.target.closest('button,.mistc')) return;
     cancelAnimationFrame(flight); world.classList.remove('moving');
     down.set(e.pointerId, e); stage.setPointerCapture(e.pointerId); stage.classList.add('held'); gap = 0;
+    tap = down.size === 1 ? [e.clientX, e.clientY] : null;
   });
   stage.addEventListener('pointermove', e => {
     const was = down.get(e.pointerId); if (!was) return;
-    down.set(e.pointerId, e);
+    if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 8) return;
+    tap = null; down.set(e.pointerId, e);
     if (down.size === 1) { cam.x -= (e.clientX - was.clientX) / cam.s; cam.y -= (e.clientY - was.clientY) / cam.s; lastAim = null; place(); }
     else { const [a, b] = [...down.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (gap) zoom(d / gap, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); gap = d; }
   });
-  const up = e => { down.delete(e.pointerId); gap = 0; if (!down.size) stage.classList.remove('held'); };
+  const up = e => { down.delete(e.pointerId); gap = 0; if (!down.size) stage.classList.remove('held');
+    if (tap && e.type === 'pointerup') { const r = room(); tapped(cam.x + (e.clientX - r.x - r.w / 2) / cam.s, cam.y + (e.clientY - r.y - r.h / 2) / cam.s); } tap = null; };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   stage.addEventListener('wheel', e => { e.preventDefault(); if (!onCover()) { cancelAnimationFrame(flight); world.classList.remove('moving'); zoom(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); } }, { passive: false });
 }
@@ -97,6 +114,8 @@ const pinAt = (x, y, label, inner, colour, click) => {
   const b = el('button', { className: 'pin', css: `position:absolute;left:${x}px;top:${y}px;--c:${colour}`, ariaLabel: label, onclick: click });
   b.innerHTML = `<i>${inner}</i>`; return b;
 };
+/* a thing in the drawing itself: x, y is its middle */
+const spotAt = (x, y, w, h, label, click) => el('button', { className: 'spot', css: box(x - w / 2, y - h / 2, w, h), ariaLabel: label, onclick: click });
 
 function buildSample(story) {
   H = 2127;
@@ -166,6 +185,6 @@ function light(which) {
   poster.querySelectorAll('.quote').forEach((e, i) => e.classList.toggle('on', on(i)));
   const told = $('.told', poster); if (told) told.style.opacity = which === 'all' ? 1 : 0;
 }
-const clearPins = () => poster.querySelectorAll('.pin,.glow').forEach(e => e.remove());
+const clearPins = () => poster.querySelectorAll('.pin,.spot,.work,.close').forEach(e => e.remove());
 
 for (let i = 0; i < 9; i++) $('#petals').append(el('i', { css: `left:${(i * 137) % 100}%;animation-duration:${13 + (i * 5) % 11}s;animation-delay:${-i * 2.3}s` }));

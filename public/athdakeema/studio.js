@@ -1,4 +1,4 @@
-/* Tell a memory of your own: capture, consolidate, communicate. Everything stays in this browser. */
+/* Tell a memory of your own: capture, consolidate, communicate. It stays in this browser unless the teller shares it (share.js). */
 const studio = $('#studio');
 const DB = new Promise((ok, no) => { const r = indexedDB.open('athdakeema', 1); r.onupgradeneeded = () => r.result.createObjectStore('memories', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 DB.catch(() => {});
@@ -23,7 +23,7 @@ const guess = text => { let best = 'story', n = 0; for (const k in CLUES) { cons
 const moment = (text = '', start = 0) => ({ text: text.trim(), at: start, layer: guess(text), sure: false, photo: null });
 
 const urls = new Map();
-const link = blob => { if (!blob) return null; if (!urls.has(blob)) urls.set(blob, URL.createObjectURL(blob)); return urls.get(blob); };
+const link = blob => { if (!blob || typeof blob === 'string') return blob || null; if (!urls.has(blob)) urls.set(blob, URL.createObjectURL(blob)); return urls.get(blob); };
 
 function shell(step, ...kids) {
   const steps = el('ol', { className: 'steps' }, ...['Capture', 'Consolidate', 'Communicate'].map((t, i) => el('li', { className: i <= step ? 'on' : '', textContent: t })));
@@ -36,7 +36,7 @@ function pick(label, accept, got, cls = 'soft file') { const i = el('input', { t
 
 async function openStudio() {
   stop(); voice.pause(); hum.pause(); studio.hidden = false;
-  if (mode !== 'cover') cover();
+  if (mode !== 'cover' || opening) cover();
   const old = await store('get', 'draft').catch(() => null); if (old) draft = old;
   capture();
 }
@@ -52,7 +52,7 @@ function capture() {
   words = el('textarea', { id: 'typed', rows: 5, placeholder: 'It was a Sunday, and the whole house smelled of coconut…' });
   shell(0,
     el('h2', { textContent: 'Tell it the way you would tell a friend' }),
-    el('p', { textContent: 'Speak it, upload a recording, or write it down. You choose the pictures and check every word before anyone sees it.' }),
+    el('p', { textContent: 'Speak it, upload a recording, or write it down. You choose the pictures and check every word. It stays private in this browser unless you decide to share it.' }),
     el('div', { className: 'two' },
       field('mTitle', 'What should we call this memory?', draft.title, v => draft.title = v, { maxLength: 40, placeholder: 'Mending nets with my father' }),
       field('mPlace', 'Where and when?', draft.place, v => draft.place = v, { maxLength: 34, placeholder: 'Negombo, 1987' })),
@@ -68,7 +68,7 @@ async function record(time, btn, nextBtn, tip) {
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch { note('The microphone is not available here. You can upload a recording or write the memory instead.'); return; }
-  const rec = new MediaRecorder(stream), parts = [], me = live = { t0: performance.now(), marks: [{ at: 0, text: '' }] };
+  const rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }), parts = [], me = live = { t0: performance.now(), marks: [{ at: 0, text: '' }] };
   rec.ondataavailable = e => parts.push(e.data);
   const beat = setInterval(() => time.textContent = clock((performance.now() - me.t0) / 1000), 250);
   const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;   // writes the words down where the browser can
@@ -180,7 +180,7 @@ async function shrink(file) {
 async function weave() {
   if (draft.moments.some(m => !m.text.trim())) return note('One moment has no words yet. Add them, or join it to another.');
   if (!draft.checked) return note('Please confirm that you have checked the words and layers.');
-  const made = { ...draft, id: 'm' + Date.now(), title: draft.title.trim() || 'A memory', moments: draft.moments.map(m => ({ ...m, text: m.text.trim(), sure: true })) };
+  const made = { ...draft, id: 'm' + Date.now() + Math.random().toString(36).slice(2, 6), title: draft.title.trim() || 'A memory', moments: draft.moments.map(m => ({ ...m, text: m.text.trim(), sure: true })) };
   try { await store('put', made); await store('delete', 'draft'); clearTimeout(saver); draft = blank(); } catch { note('This browser would not save the memory, but you can still watch it now.'); }
   studio.hidden = true; openOwn(made);
 }
@@ -194,16 +194,17 @@ function toStory(m) {
   });
   return { id: m.id, title: m.title, place: m.place || '', audio: link(m.audio), scenes };
 }
-function openOwn(m) { show(toStory(m)); fly(wholeRect(), 0); begin(); }
+function openOwn(m) { opening = m.id; show({ ...toStory(m), mine: m }); fly(wholeRect(), 0); begin(); }
 
 async function listOwn() {
   const all = (await store('getAll').catch(() => [])).filter(m => m.id !== 'draft');
   $('#mine').replaceChildren(...all.map(m => {
     const del = el('button', { className: 'soft', textContent: 'Delete', onclick: async () => { if (del.textContent === 'Delete') { del.textContent = 'Really delete?'; setTimeout(() => del.textContent = 'Delete', 4000); } else { await store('delete', m.id); listOwn(); } } });
-    return el('div', {}, el('button', { className: 'soft', textContent: m.title, onclick: () => openOwn(m) }), del);
+    return el('div', {}, el('button', { className: 'soft', textContent: m.title, onclick: () => openOwn(m) }), sharedAs(m.id) ? null : canShare() ? el('button', { className: 'soft', textContent: 'Share', onclick: () => askToShare(m) }) : null, del);
   }));
   if (mode === 'cover') fly(wholeRect(), 0);
 }
+connect();
 $('#make').onclick = openStudio;
-cover();
+cover(SAMPLE, true);                             // keeps the #memory in the address, for people who followed a link to one
 document.fonts?.ready.then(() => mode === 'cover' && fly(wholeRect(), 0));

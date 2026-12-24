@@ -112,10 +112,13 @@ A standalone page with no build step, served at `/athdakeema/index.html`. A narr
 |------|---------------|
 | `story.js` | The seven layers, and the sample memory: scene times, camera positions, hotspots, copy and word timings |
 | `world.js` | Poster building and camera (drag, pinch, wheel). `buildSample` uses the master illustration; `buildOwn` lays out a contributed memory |
-| `player.js` | Audio clock, captions, scene flow and the touch activities (`ACTS`) |
+| `player.js` | Audio clock, captions, scene flow and the touch activities (`ACTS`). There is no control panel: people touch things in the drawing |
 | `studio.js` | Capture, consolidate, communicate. Memories are saved in the visitor's own browser (IndexedDB) |
+| `share.js` | Sharing a memory with everyone who can open the page, watching shared ones, and taking them back |
 
 - To use a real recording, replace `narration.mp3`, then update `words` and each scene's `from` / `to` in `story.js`.
 - Positions in `story.js` are in artwork units (960 x 1920), whatever the pixel size of `art.webp`.
 - The narration, ambience and artwork are AI-generated placeholders, and the sample memory is fictional.
+- To make something in the drawing touchable, add it to a scene's `pins` with its middle (`x`, `y`), size (`w`, `h`) and `text`. `lead` moves the "next" marker when it would cover something.
+- Sharing only works when the page runs as a claude.ai artifact. It needs the `db`, `assets` and `user` capabilities; people can change only their own entries, and the page's owner and editors can remove any. Elsewhere, memories stay in the visitor's browser.
 - "Suggest layers with Claude" only appears when the page runs as a claude.ai artifact.

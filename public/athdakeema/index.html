@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sunday string hoppers</title>
-<meta name="claude:search" content="An interactive, narrated picture story from Athdakeema. A tall illustrated poster of a Sri Lankan kitchen fills with colour as a voice tells a memory of making string hoppers, and each of its seven scenes can be touched. People can also record or upload a memory of their own, sort it into seven layers and turn it into a picture story like this one.">
+<meta name="claude:search" content="An interactive, narrated picture story from Athdakeema. A tall illustrated poster of a Sri Lankan kitchen fills with colour as a voice tells a memory of making string hoppers, and each of its seven scenes can be touched. People can also record or upload a memory of their own, sort it into seven layers, turn it into a picture story like this one, and share it with everyone who can open the page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap">
@@ -25,30 +25,29 @@
     <button class="soft" id="explore">Look around first</button>
   </div>
   <button class="link" id="make">Tell a memory of your own</button>
+  <p class="small" id="canShare" hidden>You can share it with everyone who can open this page, or keep it to yourself.</p>
   <div id="mine"></div>
+  <div id="others"></div>
   <p class="small" id="credit">A fictional sample. The voice is an AI placeholder and the artwork is AI-generated.</p>
 </section>
 
 <header id="bar" hidden>
   <button class="soft" id="home">Close</button>
   <span></span>
-  <button class="soft" id="whole">Whole picture</button>
+  <button class="main" id="more" hidden></button>
+  <button class="soft" id="pause" hidden></button>
+  <button class="soft" id="whole">Zoom out</button>
   <button class="soft" id="mute" aria-pressed="false">Sound on</button>
 </header>
 
-<div id="lens" hidden></div>
-
-<section id="dock" hidden aria-label="Story">
-  <div id="say"></div>
-  <div id="act" aria-live="polite"></div>
-  <nav id="path" aria-label="The seven layers of this memory"></nav>
-</section>
+<div id="dock" hidden><div id="say"></div></div>
 
 <section id="studio" hidden aria-label="Tell a memory of your own"></section>
 
 <script src="story.js"></script>
 <script src="world.js"></script>
 <script src="player.js"></script>
+<script src="share.js"></script>
 <script src="studio.js"></script>
 </body>
 </html>
