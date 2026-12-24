@@ -133,7 +133,8 @@ function buildOwn(story) {                       // a contributed memory: one ba
     bands += `<path d="M0 ${i ? y : 0}q300 ${-70 * side(i)} 595 0t595 0V${H}H0z" fill="color-mix(in srgb,${col} ${i % 2 ? 26 : 34}%,#fbf0dd)" stroke="#6b3a3c" stroke-width="2"/>`;
     way += `C${W / 2 + side(i) * 330} ${mid(i) - 130} ${W / 2 + side(i) * 330} ${mid(i) + 130} ${W / 2} ${mid(i) + BAND / 2}`;
   });
-  p.insertAdjacentHTML('beforeend', `<svg style="${box(0, 0, W, H)}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bands}<path d="${way}" fill="none" stroke="#6b3a3c" stroke-width="50"/><path d="${way}" fill="none" stroke="#fffaf0" stroke-width="46"/><path d="${way}" fill="none" stroke="#c9a08c" stroke-width="2"/></svg>`);
+  way += `S${W / 2} ${H - 90} ${W / 2} ${H}`;
+  p.insertAdjacentHTML('beforeend', `<svg style="${box(0, 0, W, H)}clip-path:inset(12px round 60px)" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bands}<path d="${way}" fill="none" stroke="#6b3a3c" stroke-width="50"/><path d="${way}" fill="none" stroke="#fffaf0" stroke-width="46"/><path d="${way}" fill="none" stroke="#c9a08c" stroke-width="2"/></svg>`);
   story.rects = []; story.marks = [];
   story.scenes.forEach((c, i) => {
     const y = 190 + i * BAND + 45, left = i % 2 ? 640 : 160, tx = i % 2 ? 170 : 620, col = LAYERS[c.layer].colour;
