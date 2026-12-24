@@ -1,0 +1,170 @@
+/* The picture: builds the poster, moves the camera over it. */
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'css') e.style.cssText = v;
+    else if (k.startsWith('aria') || k === 'lang' || k === 'for') e.setAttribute(k === 'ariaLabel' ? 'aria-label' : k, v);
+    else e[k] = v;
+  }
+  e.append(...kids.filter(k => k != null));
+  return e;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = $('#stage'), world = $('#world'), dock = $('#dock');
+
+const W = 1190, OX = 115, OY = 122;            // poster width; where the 960 x 1920 artwork sits inside the frame
+let H = 2127, size = W;
+const box = (x, y, w, h) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
+const FLOWER = `<svg class="flower" viewBox="0 0 30 30" aria-hidden="true">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="15" cy="7.5" rx="4.2" ry="6.5" transform="rotate(${a} 15 15)" fill="#fffaf0" stroke="#6b3a3c" stroke-width="1"/>`).join('')}<circle cx="15" cy="15" r="3" fill="#e0a437"/></svg>`;
+
+/* ---------- camera ---------- */
+const cam = { x: W / 2, y: H / 2, s: .3 };
+let flight = 0, lastAim = null;
+const onCover = () => !$('#cover').hidden;
+function room() {                               // the part of the screen the panels leave free
+  const w = innerWidth, h = innerHeight;
+  if (onCover()) {
+    if (w <= 800) { const top = $('#cover').offsetTop; return { x: 8, y: 8, w: w - 16, h: top - 16 }; }
+    return { x: w * .47, y: 14, w: w * .5, h: h - 28 };
+  }
+  const d = dock.hidden ? 0 : dock.offsetHeight + 26;
+  return { x: 0, y: 62, w, h: h - d - 66 };
+}
+function place() {
+  const r = room(), s = cam.s;
+  if (!onCover()) {                             // never show empty ground if the picture can cover it
+    const half = innerWidth / 2 / s;
+    cam.x = size * s > innerWidth ? Math.min(size - half, Math.max(half, cam.x)) : size / 2;
+    const up = (r.y + r.h / 2) / s, down = r.h / 2 / s;
+    cam.y = H * s > r.y + r.h ? Math.min(H - down, Math.max(up, cam.y)) : H / 2;
+  }
+  world.style.transform = `translate(${r.x + r.w / 2 - cam.x * s}px,${r.y + r.h / 2 - cam.y * s}px) scale(${s})`;
+  world.style.setProperty('--pin', 1 / s);
+}
+function goal(rect) { const r = room(); return { x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2, s: Math.min(r.w / rect[2], r.h / rect[3]) }; }
+function fly(rect, ms = 2200) {
+  lastAim = rect; cancelAnimationFrame(flight);
+  const a = { ...cam }, b = goal(rect);
+  if (calm || !ms) { Object.assign(cam, b); return place(); }
+  world.classList.add('moving');
+  const t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t ** 3 : 1 - ((-2 * t + 2) ** 3) / 2;
+    const dip = 1 - .16 * Math.sin(Math.PI * t) * Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 500);
+    cam.x = a.x + (b.x - a.x) * e; cam.y = a.y + (b.y - a.y) * e; cam.s = a.s * (b.s / a.s) ** e * dip;
+    place();
+    if (t < 1) flight = requestAnimationFrame(step); else world.classList.remove('moving');
+  };
+  flight = requestAnimationFrame(step);
+}
+const wholeRect = () => [0, 0, W, H];
+addEventListener('resize', () => lastAim && fly(lastAim, 0));
+
+{ // drag, pinch and wheel
+  const down = new Map(); let gap = 0;
+  const zoom = (k, x, y) => {
+    const r = room(), px = (x - r.x - r.w / 2) / cam.s, py = (y - r.y - r.h / 2) / cam.s;
+    const s = Math.min(4, Math.max(goal(wholeRect()).s * .9, cam.s * k)), f = 1 - cam.s / s;
+    cam.x += px * f; cam.y += py * f; cam.s = s; lastAim = null; place();
+  };
+  stage.addEventListener('pointerdown', e => {
+    if (onCover() || e.target.closest('button,.mistc')) return;
+    cancelAnimationFrame(flight); world.classList.remove('moving');
+    down.set(e.pointerId, e); stage.setPointerCapture(e.pointerId); stage.classList.add('held'); gap = 0;
+  });
+  stage.addEventListener('pointermove', e => {
+    const was = down.get(e.pointerId); if (!was) return;
+    down.set(e.pointerId, e);
+    if (down.size === 1) { cam.x -= (e.clientX - was.clientX) / cam.s; cam.y -= (e.clientY - was.clientY) / cam.s; lastAim = null; place(); }
+    else { const [a, b] = [...down.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (gap) zoom(d / gap, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); gap = d; }
+  });
+  const up = e => { down.delete(e.pointerId); gap = 0; if (!down.size) stage.classList.remove('held'); };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('wheel', e => { e.preventDefault(); if (!onCover()) { cancelAnimationFrame(flight); world.classList.remove('moving'); zoom(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); } }, { passive: false });
+}
+
+/* ---------- posters ---------- */
+function lettering(title, foot) {
+  const px = Math.min(56, 555 / (Math.max(6, title.length) * .45));
+  return `<svg class="frame" style="${box(0, 0, W, H)}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+   <path id="arc" d="M300 160Q595 58 890 160" fill="none"/>
+   <text font-family="Abhaya Libre,Georgia,serif" font-weight="800" font-size="${px}" fill="#4a2430" text-anchor="middle"><textPath href="#arc" startOffset="50%">${esc(title)}</textPath></text>
+   <text x="595" y="${H - 49}" font-family="Abhaya Libre,Georgia,serif" font-weight="700" font-size="${Math.min(27, 290 / (Math.max(6, foot.length) * .45))}" fill="#4a2430" text-anchor="middle">${esc(foot)}</text></svg>`;
+}
+const pinAt = (x, y, label, inner, colour, click) => {
+  const b = el('button', { className: 'pin', css: `position:absolute;left:${x}px;top:${y}px;--c:${colour}`, ariaLabel: label, onclick: click });
+  b.innerHTML = `<i>${inner}</i>`; return b;
+};
+
+function buildSample(story) {
+  H = 2127;
+  const p = el('div', { className: 'poster', css: box(0, 0, W, H) });
+  const art = (cls, src) => el('div', { className: cls, css: box(OX, OY, 960, 1920) + `background-image:url(${src});background-size:960px 1920px` });
+  p.append(art('untold', 'art-untold.jpg'));
+  story.scenes.forEach(c => {
+    const [x, y, w, h] = c.show;
+    // the wide soft edge of each patch may run past the artwork, so clip it there
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(960, x + w), y1 = Math.min(1920, y + h);
+    const mask = `radial-gradient(${w / 2}px ${h / 2}px at ${x + w / 2 - x0}px ${y + h / 2 - y0}px,#000 66%,transparent)`;
+    p.append(el('div', { className: 'part', css: box(OX + x0, OY + y0, x1 - x0, y1 - y0) + `background:url(art.webp) ${-x0}px ${-y0}px/960px 1920px no-repeat;-webkit-mask-image:${mask};mask-image:${mask}` }));
+  });
+  p.append(art('told', 'art.webp'));
+  p.append(el('div', { className: 'whole', css: box(OX + 245, OY + 934, 105, 255) + 'background:url(press-whole.webp) 0 0/100% 100%;opacity:0' }));
+  for (let i = 0; i < 7; i++) p.append(el('i', { className: 'puff', css: `left:${OX + 470 + (i * 53) % 190}px;top:${OY + 1090 + (i % 3) * 60}px;animation-delay:${-i}s` }));
+  for (let i = 0; i < 7; i++) p.append(el('i', { className: 'ember', css: `left:${OX + 520 + (i * 37) % 130}px;top:${OY + 1500}px;animation-delay:${-i * .37}s` }));
+  p.append(el('canvas', { className: 'mistc', width: 280, height: 210, hidden: true, css: box(OX + 400, OY, 560, 420) }));
+  const f = el('img', { className: 'frame', src: 'frame.webp', alt: '', css: box(0, 0, W, H) });
+  p.append(f); p.insertAdjacentHTML('beforeend', lettering(story.title, story.place));
+  story.rects = story.scenes.map(c => [OX + c.cam[0], OY + c.cam[1], c.cam[2], c.cam[3]]);
+  story.marks = [[760, 160], [330, 250], [765, 660], [775, 960], [280, 1010], [580, 1230], [480, 1690]].map(([x, y]) => [OX + x, OY + y]);
+  return p;
+}
+
+const BAND = 540;
+function buildOwn(story) {                       // a contributed memory: one band per moment, joined by a ribbon of steam
+  const n = story.scenes.length; H = 190 + n * BAND + 150;
+  const p = el('div', { className: 'poster', css: box(0, 0, W, H) });
+  const mid = i => 190 + i * BAND + BAND / 2, side = i => i % 2 ? 1 : -1;
+  let bands = '', way = `M${W / 2} 60`;
+  story.scenes.forEach((c, i) => {
+    const y = 190 + i * BAND, col = LAYERS[c.layer].colour;
+    bands += `<path d="M0 ${i ? y : 0}q300 ${-70 * side(i)} 595 0t595 0V${H}H0z" fill="color-mix(in srgb,${col} ${i % 2 ? 26 : 34}%,#fbf0dd)" stroke="#6b3a3c" stroke-width="2"/>`;
+    way += `C${W / 2 + side(i) * 330} ${mid(i) - 130} ${W / 2 + side(i) * 330} ${mid(i) + 130} ${W / 2} ${mid(i) + BAND / 2}`;
+  });
+  p.insertAdjacentHTML('beforeend', `<svg style="${box(0, 0, W, H)}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bands}<path d="${way}" fill="none" stroke="#6b3a3c" stroke-width="50"/><path d="${way}" fill="none" stroke="#fffaf0" stroke-width="46"/><path d="${way}" fill="none" stroke="#c9a08c" stroke-width="2"/></svg>`);
+  story.rects = []; story.marks = [];
+  story.scenes.forEach((c, i) => {
+    const y = 190 + i * BAND + 45, left = i % 2 ? 640 : 160, tx = i % 2 ? 170 : 620, col = LAYERS[c.layer].colour;
+    let bg = `background-image:url(${c.photo})`;
+    if (!c.photo) { const [ax, ay, aw, ah] = SAMPLE.scenes.find(s => s.layer === c.layer).cam, k = Math.max(390 / aw, 450 / ah); bg = `background:url(art.webp) ${-(ax + aw / 2) * k + 195}px ${-(ay + ah / 2) * k + 225}px/${960 * k}px auto`; }
+    p.append(el('div', { className: 'arch', css: box(left, y, 390, 450) + `--c:${col};${bg}` }));
+    const words = c.text.length > 120 ? c.text.slice(0, 117).replace(/\s+\S*$/, '') + '…' : c.text;
+    const q = el('div', { className: 'quote', css: box(tx, y + 40, 390, 370) + `--c:${col}` });
+    q.innerHTML = icon(c.layer) + `<span>${esc(words)}</span>`; p.append(q);
+    story.rects.push([130, y - 30, 930, 510]); story.marks.push([left + 195, y + 225]);
+  });
+  p.append(el('div', { className: 'frame', css: box(0, 0, W, H) + 'border-style:solid;border-width:260px 137px;border-image:url(frame.webp) 250 118 / 260px 137px stretch round' }));
+  p.insertAdjacentHTML('beforeend', lettering(story.title, story.place));
+  return p;
+}
+
+let story, poster;
+function show(next) {
+  story = next; story.scenes.forEach((c, i) => c.i = i);
+  poster = story.id === 'sample' ? buildSample(story) : buildOwn(story);
+  world.style.cssText = `width:${W}px;height:${H}px`;
+  world.replaceChildren(poster);
+}
+/* how much of the picture has colour: 'all', or a list of scene numbers */
+function light(which) {
+  const on = i => which === 'all' || which.includes(i);
+  poster.querySelectorAll('.part').forEach((e, i) => e.classList.toggle('on', on(i)));
+  poster.querySelectorAll('.arch').forEach((e, i) => e.classList.toggle('on', on(i)));
+  poster.querySelectorAll('.quote').forEach((e, i) => e.classList.toggle('on', on(i)));
+  const told = $('.told', poster); if (told) told.style.opacity = which === 'all' ? 1 : 0;
+}
+const clearPins = () => poster.querySelectorAll('.pin,.glow').forEach(e => e.remove());
+
+for (let i = 0; i < 9; i++) $('#petals').append(el('i', { css: `left:${(i * 137) % 100}%;animation-duration:${13 + (i * 5) % 11}s;animation-delay:${-i * 2.3}s` }));

@@ -103,3 +103,19 @@ All fonts are open-licensed (OFL) and come from the `geist` npm package. The ref
 - Only the Geist Pixel **Square** face is imported (`geist/font/pixel/square`), so 3 font files load: Sans, Mono and Pixel Square.
 - `npm audit` reports 8 moderate advisories. They all come from one source, `minimatch` (GHSA-g3hv-75wg-m249), reached through `@typescript-eslint/*`, which `eslint-config-next` pulls in. These are dev/lint-time packages only and are not shipped to the browser.
 - The only fix npm offers is `npm audit fix --force`, which downgrades `eslint-config-next` to 15.x, a breaking major change. The non-breaking `npm audit fix` changes nothing, so the advisories are left as they are.
+
+## Athdakeema picture story (`public/athdakeema/`)
+
+A standalone page with no build step, served at `/athdakeema/index.html`. A narrated, touchable illustration of one memory, plus a studio where people make their own.
+
+| File | What it holds |
+|------|---------------|
+| `story.js` | The seven layers, and the sample memory: scene times, camera positions, hotspots, copy and word timings |
+| `world.js` | Poster building and camera (drag, pinch, wheel). `buildSample` uses the master illustration; `buildOwn` lays out a contributed memory |
+| `player.js` | Audio clock, captions, scene flow and the touch activities (`ACTS`) |
+| `studio.js` | Capture, consolidate, communicate. Memories are saved in the visitor's own browser (IndexedDB) |
+
+- To use a real recording, replace `narration.mp3`, then update `words` and each scene's `from` / `to` in `story.js`.
+- Positions in `story.js` are in artwork units (960 x 1920), whatever the pixel size of `art.webp`.
+- The narration, ambience and artwork are AI-generated placeholders, and the sample memory is fictional.
+- "Suggest layers with Claude" only appears when the page runs as a claude.ai artifact.
