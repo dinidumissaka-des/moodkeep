@@ -12,53 +12,67 @@ const el = (tag, props = {}, ...kids) => {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const stage = $('#stage'), world = $('#world'), dock = $('#dock');
+const track = $('#track'), stage = $('#stage'), world = $('#world'), dock = $('#dock');
 
 const W = 1190, OX = 115, OY = 122;            // poster width; where the 960 x 1920 artwork sits inside the frame
 let H = 2127, size = W;
 const box = (x, y, w, h) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
 const FLOWER = `<svg class="flower" viewBox="0 0 30 30" aria-hidden="true">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="15" cy="7.5" rx="4.2" ry="6.5" transform="rotate(${a} 15 15)" fill="#fffaf0" stroke="#6b3a3c" stroke-width="1"/>`).join('')}<circle cx="15" cy="15" r="3" fill="#e0a437"/></svg>`;
 
-/* ---------- camera ---------- */
+/* ---------- camera ----------
+   Scrolling is the journey. Stop 0 is the cover, stops 1 to n are the scenes, stop n + 1 is the whole picture.
+   The camera always glides towards the place the scroll points at, unless someone has taken hold of it (free). */
 const cam = { x: W / 2, y: H / 2, s: .3 };
-let flight = 0, lastAim = null;
-const onCover = () => !$('#cover').hidden;
-function room() {                               // the part of the screen the panels leave free
+let free = false, closer = null, gliding = 0;
+const onCover = () => mode === 'cover';
+const stops = () => story.scenes.length + 1, seg = () => Math.round(innerHeight * 1.3), pos = () => Math.min(stops(), Math.max(0, track.scrollTop / seg()));
+function room(cover = onCover()) {              // the part of the screen that words and buttons leave free
   const w = innerWidth, h = innerHeight;
-  if (onCover()) {
-    if (w <= 800) { const top = $('#cover').offsetTop; return { x: 8, y: 8, w: w - 16, h: top - 16 }; }
+  if (cover) {
+    if (w <= 800) { const top = h - Math.min(h * .62, $('#cover').scrollHeight || h * .55); return { x: 8, y: 8, w: w - 16, h: top - 16 }; }
     return { x: w * .47, y: 14, w: w * .5, h: h - 28 };
   }
-  const d = dock.hidden ? 0 : dock.offsetHeight + 26;
-  return { x: 0, y: 62, w, h: h - d - 66 };
+  return { x: 0, y: 62, w, h: h - 62 - (w <= 800 ? 158 : 136) };
+}
+const goal = (rect, r) => ({ x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2, s: Math.min(r.w / rect[2], r.h / rect[3]) });
+function held(c, r) {                           // never show empty ground if the picture can cover it
+  const s = c.s, half = innerWidth / 2 / s, up = (r.y + r.h / 2) / s, down = r.h / 2 / s;
+  return { s, x: size * s > innerWidth ? Math.min(size - half, Math.max(half, c.x)) : size / 2, y: H * s > r.y + r.h ? Math.min(H - down, Math.max(up, c.y)) : H / 2 };
+}
+/* what the camera sees at one stop: the point of the picture in the middle of the screen, and the scale */
+function sight(k) {
+  const r = room(k === 0), all = k === 0 || k === stops();
+  let c = goal(all ? wholeRect() : k - 1 === at && closer || story.rects[k - 1], r); if (k) c = held(c, r);
+  return { s: c.s, x: c.x + (innerWidth / 2 - r.x - r.w / 2) / c.s, y: c.y + (innerHeight / 2 - r.y - r.h / 2) / c.s };
+}
+function wanted() {
+  const p = pos(), k = Math.min(stops() - 1, Math.floor(p)), t = p - k, a = sight(k); if (!t) return a;
+  const b = sight(k + 1), e = t * t * (3 - 2 * t), dip = 1 - .14 * Math.sin(Math.PI * e) * (k ? Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 500) : 0);
+  return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s * (b.s / a.s) ** e * dip };
 }
 function place() {
-  const r = room(), s = cam.s;
-  if (!onCover()) {                             // never show empty ground if the picture can cover it
-    const half = innerWidth / 2 / s;
-    cam.x = size * s > innerWidth ? Math.min(size - half, Math.max(half, cam.x)) : size / 2;
-    const up = (r.y + r.h / 2) / s, down = r.h / 2 / s;
-    cam.y = H * s > r.y + r.h ? Math.min(H - down, Math.max(up, cam.y)) : H / 2;
-  }
-  world.style.transform = `translate(${r.x + r.w / 2 - cam.x * s}px,${r.y + r.h / 2 - cam.y * s}px) scale(${s})`;
-  world.style.setProperty('--pin', 1 / s); steer();
+  world.style.transform = `translate(${innerWidth / 2 - cam.x * cam.s}px,${innerHeight / 2 - cam.y * cam.s}px) scale(${cam.s})`;
+  world.style.setProperty('--pin', 1 / cam.s); steer();
 }
-function goal(rect) { const r = room(); return { x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2, s: Math.min(r.w / rect[2], r.h / rect[3]) }; }
-function fly(rect, ms = 2200) {
-  lastAim = rect; cancelAnimationFrame(flight);
-  const a = { ...cam }, b = goal(rect);
-  if (calm || !ms) { Object.assign(cam, b); return place(); }
-  world.classList.add('moving');
-  const t0 = performance.now();
-  const step = now => {
-    const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t ** 3 : 1 - ((-2 * t + 2) ** 3) / 2;
-    const dip = 1 - .16 * Math.sin(Math.PI * t) * Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 500);
-    cam.x = a.x + (b.x - a.x) * e; cam.y = a.y + (b.y - a.y) * e; cam.s = a.s * (b.s / a.s) ** e * dip;
+const toArt = (x, y) => [cam.x + (x - innerWidth / 2) / cam.s, cam.y + (y - innerHeight / 2) / cam.s];
+function glide(now) {                           // now: go there without travelling
+  if (free || !story) return;
+  if (now || calm) { cancelAnimationFrame(gliding); gliding = 0; Object.assign(cam, wanted()); return place(); }
+  if (gliding) return;
+  let last = performance.now(); world.classList.add('moving');
+  const step = t => {
+    if (free) { gliding = 0; return; }
+    const w = wanted(), f = 1 - Math.exp(-Math.min(60, t - last) / 110); last = t;
+    cam.x += (w.x - cam.x) * f; cam.y += (w.y - cam.y) * f; cam.s *= (w.s / cam.s) ** f;
+    const near = Math.hypot(w.x - cam.x, w.y - cam.y) * cam.s < .4 && Math.abs(w.s / cam.s - 1) < .0008;
+    if (near) { Object.assign(cam, w); gliding = 0; world.classList.remove('moving'); } else gliding = requestAnimationFrame(step);
     place();
-    if (t < 1) flight = requestAnimationFrame(step); else world.classList.remove('moving');
   };
-  flight = requestAnimationFrame(step);
+  gliding = requestAnimationFrame(step);
 }
+const lay = () => { track.style.setProperty('--long', stops() * seg() + 'px'); };
+stage.addEventListener('scroll', () => { stage.scrollTop = stage.scrollLeft = 0; });   // focus must never shift the picture
+
 /* The next part of the story calls from its own place in the picture, or from the edge of the screen nearest to it. */
 let beckoning = null, toward = null;
 function beckon(n) {
@@ -68,24 +82,22 @@ function beckon(n) {
 }
 function steer() {
   if (!beckoning) return;
-  const r = room(), x = r.x + r.w / 2 + (toward[0] - cam.x) * cam.s, y = r.y + r.h / 2 + (toward[1] - cam.y) * cam.s;
+  const r = room(), x = innerWidth / 2 + (toward[0] - cam.x) * cam.s, y = innerHeight / 2 + (toward[1] - cam.y) * cam.s;
   const a = Math.min(innerWidth - 46, Math.max(46, x)), b = Math.min(r.y + r.h - 26, Math.max(r.y + 40, y));
   beckoning.style.left = a + 'px'; beckoning.style.top = b + 'px';
   beckoning.classList.toggle('off', Math.hypot(x - a, y - b) > 4); beckoning.style.setProperty('--turn', Math.atan2(y - b, x - a) + 'rad');
 }
 const wholeRect = () => [0, 0, W, H];
-addEventListener('resize', () => lastAim && fly(lastAim, 0));
 
-{ // drag, pinch and wheel
+{ // drag with a mouse, pinch with fingers, ctrl or command with the wheel
   const down = new Map(); let gap = 0, tap = null;
+  const take = () => { free = true; stage.classList.add('free'); cancelAnimationFrame(gliding); gliding = 0; world.classList.remove('moving'); };
   const zoom = (k, x, y) => {
-    const r = room(), px = (x - r.x - r.w / 2) / cam.s, py = (y - r.y - r.h / 2) / cam.s;
-    const s = Math.min(4, Math.max(goal(wholeRect()).s * .9, cam.s * k)), f = 1 - cam.s / s;
-    cam.x += px * f; cam.y += py * f; cam.s = s; lastAim = null; place();
+    take(); const least = goal(wholeRect(), room(false)).s, [px, py] = toArt(x, y), s = Math.min(4, Math.max(least * .9, cam.s * k)), f = 1 - cam.s / s;
+    cam.x += (px - cam.x) * f; cam.y += (py - cam.y) * f; cam.s = s; place();
   };
   stage.addEventListener('pointerdown', e => {
     if (onCover() || e.target.closest('button,.mistc')) return;
-    cancelAnimationFrame(flight); world.classList.remove('moving');
     down.set(e.pointerId, e); stage.setPointerCapture(e.pointerId); stage.classList.add('held'); gap = 0;
     tap = down.size === 1 ? [e.clientX, e.clientY] : null;
   });
@@ -93,13 +105,13 @@ addEventListener('resize', () => lastAim && fly(lastAim, 0));
     const was = down.get(e.pointerId); if (!was) return;
     if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 8) return;
     tap = null; down.set(e.pointerId, e);
-    if (down.size === 1) { cam.x -= (e.clientX - was.clientX) / cam.s; cam.y -= (e.clientY - was.clientY) / cam.s; lastAim = null; place(); }
+    if (down.size === 1) { if (e.pointerType === 'touch' && !free) return; take(); cam.x -= (e.clientX - was.clientX) / cam.s; cam.y -= (e.clientY - was.clientY) / cam.s; place(); }
     else { const [a, b] = [...down.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (gap) zoom(d / gap, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); gap = d; }
   });
   const up = e => { down.delete(e.pointerId); gap = 0; if (!down.size) stage.classList.remove('held');
-    if (tap && e.type === 'pointerup') { const r = room(); tapped(cam.x + (e.clientX - r.x - r.w / 2) / cam.s, cam.y + (e.clientY - r.y - r.h / 2) / cam.s); } tap = null; };
+    if (tap && e.type === 'pointerup') tapped(...toArt(e.clientX, e.clientY)); tap = null; };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-  stage.addEventListener('wheel', e => { e.preventDefault(); if (!onCover()) { cancelAnimationFrame(flight); world.classList.remove('moving'); zoom(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); } }, { passive: false });
+  stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (!onCover()) zoom(Math.exp(-e.deltaY * .008), e.clientX, e.clientY); }, { passive: false });
 }
 
 /* ---------- posters ---------- */
@@ -175,7 +187,7 @@ function show(next) {
   story = next; story.scenes.forEach((c, i) => c.i = i);
   poster = story.id === 'sample' ? buildSample(story) : buildOwn(story);
   world.style.cssText = `width:${W}px;height:${H}px`;
-  world.replaceChildren(poster);
+  world.replaceChildren(poster); lay();
 }
 /* how much of the picture has colour: 'all', or a list of scene numbers */
 function light(which) {

@@ -5,7 +5,7 @@ hum.loop = true; hum.volume = .35; voice.preload = 'auto';
 /* Load the whole recording first, so that jumping between scenes works on any server. */
 fetch(SAMPLE.audio).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)).catch(() => SAMPLE.audio)
   .then(u => { SAMPLE.audio = u; if (!voice.dataset.src) voice.src = voice.dataset.src = u; });
-let mode = 'cover', at = 0, guided = false, seen = new Set(), run = null, muted = false;
+let mode = 'cover', at = 0, full = true, seen = new Set(), run = null, muted = false, blocked = false;   // full: the whole picture keeps its colour
 
 /* ---------- clock: follows the recording, or counts by itself when there is none ---------- */
 function play(from, to, onTime, onEnd) {
@@ -22,12 +22,19 @@ function play(from, to, onTime, onEnd) {
   };
   me.tick = tick; me.timer = setInterval(tick, 40);
   if (!me.silent) {
-    const start = () => { if (run !== me) return; voice.currentTime = from; if (!me.paused) voice.play().catch(e => { if (run === me && e.name !== 'AbortError') { me.silent = true; me.last = performance.now(); } }); };
+    const start = () => { if (run !== me) return; voice.currentTime = from; if (!me.paused) voice.play().catch(e => { if (run === me && e.name !== 'AbortError') { me.silent = true; me.last = performance.now(); if (e.name === 'NotAllowedError') needTap(); } }); };
     voice.readyState ? start() : (voice.addEventListener('loadedmetadata', start, { once: true }), voice.addEventListener('error', () => { me.silent = true; me.last = performance.now(); }, { once: true }));
   }
   return me;
 }
 function stop() { if (run) { clearInterval(run.timer); run.done = true; } run = null; voice.pause(); }
+/* Browsers keep a page silent until it is clicked or touched, and scrolling does not count. Until then the captions carry on alone. */
+function needTap() { blocked = true; $('#mute').textContent = 'Turn sound on'; }
+addEventListener('click', e => {
+  if (!blocked) return; blocked = false; $('#mute').textContent = 'Sound on'; if (e.target.id === 'mute') e.stopPropagation();
+  hum.play().catch(() => {});
+  const r = run; if (r && r.silent && !r.paused && !r.done && story.audio) { voice.currentTime = r.t; voice.play().then(() => { if (run === r) r.silent = false; }).catch(() => {}); }
+}, true);
 function crackSound() {
   if (muted) return;
   try {
@@ -57,27 +64,68 @@ const speak = text => say.replaceChildren(el('div', {}, el('span', { className: 
 /* ---------- moving through the story: the picture is the only control ---------- */
 const bar = (id, text) => { const b = $('#' + id); b.hidden = !text; if (text) b.textContent = text; };
 function enter() {
-  $('#cover').hidden = true; dock.hidden = $('#bar').hidden = false;
   if (story.audio && voice.dataset.src !== story.audio) { voice.src = voice.dataset.src = story.audio; }
-  if (!muted) hum.play().catch(() => {});
+  if (!muted) hum.play().catch(e => { if (e.name === 'NotAllowedError') needTap(); });
 }
-function tidy() { stop(); clearPins(); beckon(null); $('#whole').hidden = false; bar('pause'); bar('more'); }
+function tidy() { stop(); clearPins(); beckon(null); $('#whole').hidden = false; closer = null; dock.classList.remove('go'); bar('pause'); bar('more'); }
 const cracked = yes => { const w = $('.whole', poster); if (w) w.style.opacity = yes ? 0 : 1; };
 
-function begin() {
-  guided = true; seen = new Set(); enter(); light([]); cracked(false); mist(true);
-  tell(0, true);
+/* ---------- the scroll ---------- */
+let trip = 0, rest = 0, was = 0, here = 0, way = 1;   // the running journey, the pause timer, last position, the stop we are at, direction
+function look() {                                     // what the scroll position alone decides
+  const p = pos(), c = $('#cover');
+  c.style.opacity = Math.max(0, 1 - p * 3.2); c.hidden = p > .32; dock.hidden = $('#bar').hidden = p <= .32;
 }
-function tell(i, inOrder) {
-  tidy(); mode = 'tell'; at = i; guided = inOrder;
+function travel(k) {                                  // go to a stop, starting its part at once so that voice and camera move together
+  cancelAnimationFrame(trip); clearTimeout(rest); trip = 0; free = false; stage.classList.remove('free');
+  const from = track.scrollTop, to = k * seg(), ms = calm ? 0 : Math.min(3200, 900 + 700 * Math.abs(to - from) / seg()), t0 = performance.now();
+  if (k !== here || mode === 'away') arrive(k);
+  if (Math.abs(to - from) < 2) return glide();
+  const step = now => {
+    const t = ms ? Math.min(1, (now - t0) / ms) : 1, e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    track.scrollTop = was = from + (to - from) * e; look(); glide();
+    trip = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  trip = requestAnimationFrame(step);
+}
+function arrive(k) {
+  const first = mode === 'cover'; here = k;
+  if (!k) return front();
+  if (first) { enter(); full = k === stops(); seen = new Set(); if (!full) { light([]); cracked(false); mist(true); } }
+  k === stops() ? whole() : tell(k - 1);
+}
+let finger = false;
+track.addEventListener('touchstart', () => { finger = true; halted(); }, { passive: true });
+for (const n of ['touchend', 'touchcancel']) track.addEventListener(n, e => { finger = e.touches.length > 0; if (!finger) wait(); }, { passive: true });
+const halted = () => { cancelAnimationFrame(trip); trip = 0; };
+track.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) halted(); }, { passive: true });
+track.addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End| )/.test(e.key) && !e.target.closest('button')) halted(); });
+function wait() { clearTimeout(rest); rest = setTimeout(drift, 130); }
+function drift() {                                   // let go between two stops, and the picture carries you on to the next
+  if (trip || finger || !studio.hidden) return;
+  const p = pos(), off = p - here;
+  travel(Math.abs(off) < .03 ? here : way > 0 ? Math.ceil(p - .03) : Math.floor(p + .03));
+}
+track.addEventListener('scroll', () => {
+  const y = track.scrollTop; if (trip || Math.abs(y - was) < 1) return;
+  way = y > was ? 1 : -1; was = y; free = false; stage.classList.remove('free');
+  if (mode !== 'cover' && mode !== 'away' && Math.abs(pos() - here) > .45) { tidy(); mode = 'away'; say.replaceChildren(); }
+  look(); glide(); wait();
+}, { passive: true });
+addEventListener('resize', () => { lay(); halted(); track.scrollTop = was = here * seg(); look(); glide(true); });
+
+function begin() { track.focus({ preventScroll: true }); travel(1); }
+function tell(i) {
+  tidy(); mode = 'tell'; at = i;
   const c = story.scenes[i];
-  seen.add(i); if (guided) light([...seen]);
+  for (let k = 0; k <= i; k++) seen.add(k);
+  light(full ? 'all' : [...seen]);
   if (i) mist(false);
-  if (c.crackAt) cracked(false); else if (i > 3 || !guided) cracked(true);
+  if (c.crackAt) cracked(false); else if (i > 3 || full) cracked(true);
   let snapped = false;
   const cap = caption(c.words);
   say.removeAttribute('aria-live'); bar('pause', 'Pause');
-  cap(c.from); fly(story.rects[i], i || !guided ? 2400 : 3400);
+  cap(c.from); glide();
   play(c.from, c.to, t => {
     cap(t);
     if (c.crackAt && !snapped && t >= c.crackAt) { snapped = true; cracked(true); crackSound(); poster.classList.add('jolt'); setTimeout(() => poster.classList.remove('jolt'), 500); }
@@ -89,37 +137,41 @@ function touch(i) {
   if (c.crackAt) cracked(true);
   say.setAttribute('aria-live', 'polite'); bar('pause', 'Hear again');
   speak(c.ask);
-  beckon(next ? { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : story.marks[i + 1], label: `Go on to ${LAYERS[next.layer].name}`, inner: icon(next.layer), colour: LAYERS[next.layer].colour, go: () => tell(i + 1, guided) }
-    : { at: [W / 2, 0], label: 'See the whole picture', inner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', colour: '#a94a31', go: () => whole(true) });
+  beckon(next ? { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : story.marks[i + 1], label: `Go on to ${LAYERS[next.layer].name}`, inner: icon(next.layer), colour: LAYERS[next.layer].colour, go: () => travel(i + 2) }
+    : { at: [W / 2, 0], label: 'See the whole picture', inner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', colour: '#a94a31', go: () => travel(stops()) });
   ACTS[c.act](c, text => { speak(text ?? c.done); ready(); });
-  fly(c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : story.rects[i], 900);
+  closer = c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : null; dock.classList.add('go'); glide();
 }
 const ready = () => beckoning?.classList.add('ready');
-function whole(finished) {
-  tidy(); $('#whole').hidden = true; mode = 'explore'; guided = false; light('all'); cracked(true); mist(false);
+function whole() {
+  const finished = seen.size === story.scenes.length;
+  tidy(); $('#whole').hidden = true; mode = 'explore'; full = true; light('all'); cracked(true); mist(false);
   say.setAttribute('aria-live', 'polite');
-  speak(finished ? 'All of it, in one picture. Touch any part to go back to it.' : 'Touch any part of the picture to hear it. Drag to move, pinch or scroll to come closer.');
-  story.scenes.forEach((c, i) => { const [x, y] = story.marks[i], L = LAYERS[c.layer]; poster.append(pinAt(x, y, L.name, icon(c.layer), L.colour, () => tell(i, false))); });
+  speak(finished ? 'All of it, in one picture. Touch any part to go back to it.' : 'Touch any part of the picture to hear it.');
+  story.scenes.forEach((c, i) => { const [x, y] = story.marks[i], L = LAYERS[c.layer]; poster.append(pinAt(x, y, L.name, icon(c.layer), L.colour, () => travel(i + 1))); });
   if (story.mine && canShare() && !sharedAs(story.id)) { bar('more', 'Share this memory'); $('#more').onclick = () => askToShare(story.mine); }
   else if (finished) { bar('more', 'Tell your own'); $('#more').onclick = openStudio; }
-  fly(wholeRect(), 2600);
+  glide();
 }
 /* A tap on the drawing itself: go to that part, or, on the part being told, stop listening and start touching. */
 function tapped(x, y) {
   let k = 0, near = Infinity;
   story.marks.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - y); if (d < near) [k, near] = [i, d]; });
-  const [a, b, w, h] = story.rects[at] || [], here = mode !== 'explore' && x > a && x < a + w && y > b && y < b + h;
-  if (!here) tell(k, guided);
+  const [a, b, w, h] = story.rects[at] || [], inside = mode !== 'explore' && x > a && x < a + w && y > b && y < b + h;
+  if (!inside) travel(k + 1);
   else if (mode === 'tell') touch(at);
   else { poster.classList.remove('hint'); void poster.offsetWidth; poster.classList.add('hint'); }
 }
 const SAMPLE_COVER = ['#coverTitle', '#coverText', '#credit', '#begin'].map(q => [q, $(q).textContent]);
+function front() {                                    // the cover, whichever memory is on it
+  tidy(); mode = 'cover'; at = 0; full = true; hum.pause(); light('all'); cracked(true); mist(false); glide();
+}
 function cover(other, keepWords) {
   if (!other) { opening = null; if (location.hash) location.hash = ''; }
   if (!keepWords) { SAMPLE_COVER.forEach(([q, t]) => $(q).textContent = t); $('#begin').disabled = false; }
-  stop(); show(other || SAMPLE); tidy();
-  if (story.audio && voice.dataset.src !== story.audio) voice.src = voice.dataset.src = story.audio; hum.pause(); mode = 'cover'; $('#cover').hidden = false; dock.hidden = $('#bar').hidden = true;
-  light('all'); cracked(true); fly(wholeRect(), 0); listOwn();
+  halted(); clearTimeout(rest); stop(); show(other || SAMPLE); free = false; stage.classList.remove('free'); track.scrollTop = was = here = 0;
+  if (story.audio && voice.dataset.src !== story.audio) voice.src = voice.dataset.src = story.audio;
+  front(); look(); listOwn(); glide(true);
 }
 
 /* ---------- touching ---------- */
@@ -207,14 +259,14 @@ const ACTS = {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); go(); }; b.onpointerup = b.onpointercancel = b.onblur = letGo;
     b.oncontextmenu = e => e.preventDefault();
     b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); go(); } }; b.onkeyup = letGo;
-    poster.append(mat, pile, fall, b);
+    b.style.touchAction = 'none'; poster.append(mat, pile, fall, b);
   },
 
   /* a contributed photo: touch it to come closer, touch again to step back */
   photo(c, done) {
     const [x, y] = story.marks[c.i]; let close = false;
     if (!c.photo) return done();
-    const b = spotAt(x, y, 390, 450, 'Look closer at the photo', () => { close = !close; b.classList.add('seen'); fly(close ? [x - 215, y - 245, 430, 490] : story.rects[c.i], 900); done(c.text); });
+    const b = spotAt(x, y, 390, 450, 'Look closer at the photo', () => { close = !close; b.classList.add('seen'); closer = close ? [x - 215, y - 245, 430, 490] : null; glide(); done(c.text); });
     poster.append(b);
   },
 };
@@ -222,11 +274,12 @@ const ACTS = {
 /* ---------- start ---------- */
 SAMPLE.scenes.forEach(c => c.words = SAMPLE.words.filter(w => w[1] >= c.from && w[1] < c.to));
 $('#begin').onclick = begin;
-$('#explore').onclick = () => { enter(); whole(false); };
+$('#explore').onclick = () => travel(stops());
 $('#home').onclick = () => cover();
-$('#whole').onclick = () => whole(false);
+$('#whole').onclick = () => travel(stops());
 $('#pause').onclick = () => {
-  const r = run; if (mode !== 'tell') return tell(at, guided); if (!r) return;
+  const r = run; if (mode !== 'tell') { free = false; return tell(at); }
+  if (!r) return;
   r.paused = !r.paused; if (!r.silent) r.paused ? voice.pause() : voice.play();
   bar('pause', r.paused ? 'Play' : 'Pause');
 };

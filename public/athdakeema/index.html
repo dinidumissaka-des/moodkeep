@@ -11,11 +11,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="stage" aria-label="Illustrated story">
+<main id="track" tabindex="0" aria-label="Illustrated story. Scroll to move through it.">
+<div id="stage">
   <div id="world"></div>
   <div id="petals" aria-hidden="true"></div>
-</main>
-
 <section id="cover">
   <p class="brand">Athdakeema <span lang="si">අත්දැකීම</span></p>
   <h1 id="coverTitle">Sunday string hoppers</h1>
@@ -24,13 +23,13 @@
     <button class="main" id="begin">Begin with sound</button>
     <button class="soft" id="explore">Look around first</button>
   </div>
+  <p id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>Or scroll into the picture</p>
   <button class="link" id="make">Tell a memory of your own</button>
   <p class="small" id="canShare" hidden>You can share it with everyone who can open this page, or keep it to yourself.</p>
   <div id="mine"></div>
   <div id="others"></div>
   <p class="small" id="credit">A fictional sample. The voice is an AI placeholder and the artwork is AI-generated.</p>
 </section>
-
 <header id="bar" hidden>
   <button class="soft" id="home">Close</button>
   <span></span>
@@ -39,8 +38,12 @@
   <button class="soft" id="whole">Zoom out</button>
   <button class="soft" id="mute" aria-pressed="false">Sound on</button>
 </header>
+</div>
+</main>
 
-<div id="dock" hidden><div id="say"></div></div>
+
+
+<div id="dock" hidden><div id="say"></div><p id="on" aria-hidden="true">Scroll to go on</p></div>
 
 <section id="studio" hidden aria-label="Tell a memory of your own"></section>
 

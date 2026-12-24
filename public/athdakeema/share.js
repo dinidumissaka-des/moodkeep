@@ -52,7 +52,7 @@ function listShared() {
     el('button', { className: 'soft', textContent: m.by ? `${m.title}, told by ${m.by}` : m.title, onclick: () => openShared(m) }),
     m.person === Share.me || Share.owner ? twice(m.person === Share.me ? 'Stop sharing' : 'Remove', 'Really?', () => unshare(m)) : null));
   box.replaceChildren(...(rows.length ? [el('b', { textContent: 'Shared memories' }), ...rows] : []), ...(Share.late ? [el('span', { textContent: 'Shared memories can’t be reached right now. This list may be out of date.' })] : []));
-  if (mode === 'cover') fly(wholeRect(), 0);
+  if (mode === 'cover') glide(true);
 }
 
 /* ---------- watching ---------- */
@@ -114,7 +114,7 @@ function askToShare(m) {
     photos && !Share.assets ? el('p', { textContent: 'You cannot add photos to this page, so drawings will stand in for them.' }) : null,
     el('label', {}, 'Your name, if you want it shown', by),
     el('p', { id: 'note', role: 'status' }),
-    el('div', { className: 'row' }, yes, el('button', { className: 'soft', textContent: 'Keep it private', onclick: () => { studio.hidden = true; if (mode !== 'cover') whole(false); } })));
+    el('div', { className: 'row' }, yes, el('button', { className: 'soft', textContent: 'Keep it private', onclick: () => { studio.hidden = true; if (mode !== 'cover') { mode = 'away'; travel(stops()); } } })));
 }
 async function share(m, tell) {
   const { db, assets, me } = Share, sent = [], pieces = [];

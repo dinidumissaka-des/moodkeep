@@ -111,7 +111,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. A narr
 | File | What it holds |
 |------|---------------|
 | `story.js` | The seven layers, and the sample memory: scene times, camera positions, hotspots, copy and word timings |
-| `world.js` | Poster building and camera (drag, pinch, wheel). `buildSample` uses the master illustration; `buildOwn` lays out a contributed memory |
+| `world.js` | Poster building and the camera, which follows the scroll position (mouse drag, pinch and ctrl + wheel take hold of it). `buildSample` uses the master illustration; `buildOwn` lays out a contributed memory |
 | `player.js` | Audio clock, captions, scene flow and the touch activities (`ACTS`). There is no control panel: people touch things in the drawing |
 | `studio.js` | Capture, consolidate, communicate. Memories are saved in the visitor's own browser (IndexedDB) |
 | `share.js` | Sharing a memory with everyone who can open the page, watching shared ones, and taking them back |
@@ -119,6 +119,8 @@ A standalone page with no build step, served at `/athdakeema/index.html`. A narr
 - To use a real recording, replace `narration.mp3`, then update `words` and each scene's `from` / `to` in `story.js`.
 - Positions in `story.js` are in artwork units (960 x 1920), whatever the pixel size of `art.webp`.
 - The narration, ambience and artwork are AI-generated placeholders, and the sample memory is fictional.
+- Scrolling is the journey: stop 0 is the cover, then one stop per scene, then the whole picture. `arrive` in `player.js` starts each stop; `seg` in `world.js` sets how far apart they are.
+- Browsers block sound until a click or tap, so someone who only scrolls gets captions and a "Turn sound on" button.
 - To make something in the drawing touchable, add it to a scene's `pins` with its middle (`x`, `y`), size (`w`, `h`) and `text`. `lead` moves the "next" marker when it would cover something.
 - Sharing only works when the page runs as a claude.ai artifact. It needs the `db`, `assets` and `user` capabilities; people can change only their own entries, and the page's owner and editors can remove any. Elsewhere, memories stay in the visitor's browser.
 - "Suggest layers with Claude" only appears when the page runs as a claude.ai artifact.

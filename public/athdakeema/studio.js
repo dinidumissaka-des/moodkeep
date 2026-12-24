@@ -194,7 +194,11 @@ function toStory(m) {
   });
   return { id: m.id, title: m.title, place: m.place || '', audio: link(m.audio), scenes };
 }
-function openOwn(m) { opening = m.id; show({ ...toStory(m), mine: m }); fly(wholeRect(), 0); begin(); }
+function openOwn(m) {
+  opening = m.id; cover({ ...toStory(m), mine: m });
+  $('#coverTitle').textContent = m.title; $('#coverText').textContent = [m.place && `${m.place}.`, 'Listen, and the picture fills with colour.'].filter(Boolean).join(' ');
+  $('#credit').textContent = 'Kept in this browser.'; $('#begin').textContent = 'Begin'; begin();
+}
 
 async function listOwn() {
   const all = (await store('getAll').catch(() => [])).filter(m => m.id !== 'draft');
@@ -202,9 +206,9 @@ async function listOwn() {
     const del = el('button', { className: 'soft', textContent: 'Delete', onclick: async () => { if (del.textContent === 'Delete') { del.textContent = 'Really delete?'; setTimeout(() => del.textContent = 'Delete', 4000); } else { await store('delete', m.id); listOwn(); } } });
     return el('div', {}, el('button', { className: 'soft', textContent: m.title, onclick: () => openOwn(m) }), sharedAs(m.id) ? null : canShare() ? el('button', { className: 'soft', textContent: 'Share', onclick: () => askToShare(m) }) : null, del);
   }));
-  if (mode === 'cover') fly(wholeRect(), 0);
+  if (mode === 'cover') glide(true);
 }
 connect();
 $('#make').onclick = openStudio;
 cover(SAMPLE, true);                             // keeps the #memory in the address, for people who followed a link to one
-document.fonts?.ready.then(() => mode === 'cover' && fly(wholeRect(), 0));
+document.fonts?.ready.then(() => mode === 'cover' && glide(true));
