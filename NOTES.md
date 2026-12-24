@@ -106,19 +106,20 @@ All fonts are open-licensed (OFL) and come from the `geist` npm package. The ref
 
 ## Athdakeema picture story (`public/athdakeema/`)
 
-A standalone page with no build step, served at `/athdakeema/index.html`. A narrated, touchable illustration of one memory, plus a studio where people make their own.
+A standalone page with no build step, served at `/athdakeema/index.html`. Two narrated, touchable illustrations to choose from on the cover (string hoppers, and toddy tapping at `#toddy`), plus a studio where people make their own.
 
 | File | What it holds |
 |------|---------------|
-| `story.js` | The seven layers, and the sample memory: scene times, camera positions, hotspots, copy and word timings |
-| `world.js` | Poster building and the camera, which follows the scroll position (mouse drag, pinch and ctrl + wheel take hold of it). `buildSample` uses the master illustration; `buildOwn` lays out a contributed memory |
+| `story.js` | The seven layers, and the illustrated stories (`SAMPLE`, `TODDY`, listed in `STORIES`): scene times, camera positions, hotspots, copy and word timings |
+| `world.js` | Poster building and the camera, which follows the scroll position (mouse drag, pinch and ctrl + wheel take hold of it). `buildIllustrated` uses a story's own illustration, with its moving parts in `EXTRAS`; `buildOwn` lays out a contributed memory |
 | `player.js` | Audio clock, captions, scene flow and the touch activities (`ACTS`). There is no control panel: people touch things in the drawing |
 | `studio.js` | Capture, consolidate, communicate. Memories are saved in the visitor's own browser (IndexedDB) |
 | `share.js` | Sharing a memory with everyone who can open the page, watching shared ones, and taking them back |
 
-- To use a real recording, replace `narration.mp3`, then update `words` and each scene's `from` / `to` in `story.js`.
-- Positions in `story.js` are in artwork units (960 x 1920), whatever the pixel size of `art.webp`.
-- The narration, ambience and artwork are AI-generated placeholders, and the sample memory is fictional.
+- To use a real recording, replace `narration.mp3` or `toddy-voice.mp3`, then update that story's `words` and each scene's `from` / `to` in `story.js`.
+- Positions in `story.js` are in artwork units (960 x 1920), whatever the pixel size of the picture file.
+- The narration, ambience and artwork are AI-generated placeholders. The string hoppers memory is fictional.
+- The toddy story is a real visit, taken from the researcher's own notes, which say the tapper agreed to be named. No field photos, clips or recordings are included. The Changes layer is empty in the notes on purpose, so the story has no scene for it and says so at the end.
 - Scrolling is the journey: stop 0 is the cover, then one stop per scene, then the whole picture. `arrive` in `player.js` starts each stop; `seg` in `world.js` sets how far apart they are.
 - Browsers block sound until a click or tap, so someone who only scrolls gets captions and a "Turn sound on" button.
 - To make something in the drawing touchable, add it to a scene's `pins` with its middle (`x`, `y`), size (`w`, `h`) and `text`. `lead` moves the "next" marker when it would cover something.

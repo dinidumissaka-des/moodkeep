@@ -129,27 +129,40 @@ const pinAt = (x, y, label, inner, colour, click) => {
 /* a thing in the drawing itself: x, y is its middle */
 const spotAt = (x, y, w, h, label, click) => el('button', { className: 'spot', css: box(x - w / 2, y - h / 2, w, h), ariaLabel: label, onclick: click });
 
-function buildSample(story) {
+/* what moves in each illustration */
+const EXTRAS = {
+  kitchen(p) {
+    p.append(el('div', { className: 'whole', css: box(OX + 245, OY + 934, 105, 255) + 'background:url(press-whole.webp) 0 0/100% 100%;opacity:0' }));
+    for (let i = 0; i < 7; i++) p.append(el('i', { className: 'puff', css: `left:${OX + 470 + (i * 53) % 190}px;top:${OY + 1090 + (i % 3) * 60}px;animation-delay:${-i}s` }));
+    for (let i = 0; i < 7; i++) p.append(el('i', { className: 'ember', css: `left:${OX + 520 + (i * 37) % 130}px;top:${OY + 1500}px;animation-delay:${-i * .37}s` }));
+  },
+  grove(p) {                                     // the tapper on the ropes belongs to scene 4: his hands on one rope, his feet on the other
+    p.append(el('img', { className: 'walker', src: 'toddy-walker.webp', alt: '', css: box(OX + WALK.from, OY + 218, 142, 181) }));
+    for (let i = 0; i < 3; i++) p.append(el('i', { className: 'drop', css: `left:${OX + 299}px;top:${OY + 280}px;animation-delay:${-i * .6}s` }));
+    for (let i = 0; i < 9; i++) p.append(el('i', { className: 'fizz', css: `left:${OX + 640 + (i * 47) % 150}px;top:${OY + 1293 + (i % 3) * 10}px;animation-delay:${-i * .23}s` }));
+  },
+};
+const WALK = { from: 345, to: 700, scene: 3 };
+
+function buildIllustrated(story) {
   H = 2127;
   const p = el('div', { className: 'poster', css: box(0, 0, W, H) });
   const art = (cls, src) => el('div', { className: cls, css: box(OX, OY, 960, 1920) + `background-image:url(${src});background-size:960px 1920px` });
-  p.append(art('untold', 'art-untold.jpg'));
+  p.append(art('untold', story.untold));
   story.scenes.forEach(c => {
     const [x, y, w, h] = c.show;
     // the wide soft edge of each patch may run past the artwork, so clip it there
     const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(960, x + w), y1 = Math.min(1920, y + h);
     const mask = `radial-gradient(${w / 2}px ${h / 2}px at ${x + w / 2 - x0}px ${y + h / 2 - y0}px,#000 66%,transparent)`;
-    p.append(el('div', { className: 'part', css: box(OX + x0, OY + y0, x1 - x0, y1 - y0) + `background:url(art.webp) ${-x0}px ${-y0}px/960px 1920px no-repeat;-webkit-mask-image:${mask};mask-image:${mask}` }));
+    p.append(el('div', { className: 'part', css: box(OX + x0, OY + y0, x1 - x0, y1 - y0) + `background:url(${story.art}) ${-x0}px ${-y0}px/960px 1920px no-repeat;-webkit-mask-image:${mask};mask-image:${mask}` }));
   });
-  p.append(art('told', 'art.webp'));
-  p.append(el('div', { className: 'whole', css: box(OX + 245, OY + 934, 105, 255) + 'background:url(press-whole.webp) 0 0/100% 100%;opacity:0' }));
-  for (let i = 0; i < 7; i++) p.append(el('i', { className: 'puff', css: `left:${OX + 470 + (i * 53) % 190}px;top:${OY + 1090 + (i % 3) * 60}px;animation-delay:${-i}s` }));
-  for (let i = 0; i < 7; i++) p.append(el('i', { className: 'ember', css: `left:${OX + 520 + (i * 37) % 130}px;top:${OY + 1500}px;animation-delay:${-i * .37}s` }));
-  p.append(el('canvas', { className: 'mistc', width: 280, height: 210, hidden: true, css: box(OX + 400, OY, 560, 420) }));
+  p.append(art('told', story.art));
+  EXTRAS[story.extras](p);
+  const [mx, my, mw, mh] = story.mist; p.append(el('canvas', { className: 'mistc', width: 280, height: 210, hidden: true, css: box(OX + mx, OY + my, mw, mh) }));
   const f = el('img', { className: 'frame', src: 'frame.webp', alt: '', css: box(0, 0, W, H) });
   p.append(f); p.insertAdjacentHTML('beforeend', lettering(story.title, story.place));
+  story.spots ??= story.marks; story.marks = story.spots.map(([x, y]) => [OX + x, OY + y]);
   story.rects = story.scenes.map(c => [OX + c.cam[0], OY + c.cam[1], c.cam[2], c.cam[3]]);
-  story.marks = [[760, 160], [330, 250], [765, 660], [775, 960], [280, 1010], [580, 1230], [480, 1690]].map(([x, y]) => [OX + x, OY + y]);
   return p;
 }
 
@@ -185,7 +198,7 @@ function buildOwn(story) {                       // a contributed memory: one ba
 let story, poster;
 function show(next) {
   story = next; story.scenes.forEach((c, i) => c.i = i);
-  poster = story.id === 'sample' ? buildSample(story) : buildOwn(story);
+  poster = story.art ? buildIllustrated(story) : buildOwn(story);
   world.style.cssText = `width:${W}px;height:${H}px`;
   world.replaceChildren(poster); lay();
 }
@@ -195,6 +208,7 @@ function light(which) {
   poster.querySelectorAll('.part').forEach((e, i) => e.classList.toggle('on', on(i)));
   poster.querySelectorAll('.arch').forEach((e, i) => e.classList.toggle('on', on(i)));
   poster.querySelectorAll('.quote').forEach((e, i) => e.classList.toggle('on', on(i)));
+  $('.walker', poster)?.classList.toggle('on', on(WALK.scene));
   const told = $('.told', poster); if (told) told.style.opacity = which === 'all' ? 1 : 0;
 }
 const clearPins = () => poster.querySelectorAll('.pin,.spot,.work,.close').forEach(e => e.remove());

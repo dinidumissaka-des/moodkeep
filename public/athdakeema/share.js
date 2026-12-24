@@ -85,6 +85,7 @@ async function fetchSound(m) {
 function followHash() {
   const id = location.hash.slice(1);
   if (!id || id === opening || !studio.hidden || mode !== 'cover') return;
+  const s = STORIES.find(x => x.id === id && x !== SAMPLE); if (s) return openStory(s);
   const m = Share.all.find(x => x.id === id); if (m) openShared(m);
 }
 addEventListener('hashchange', followHash);

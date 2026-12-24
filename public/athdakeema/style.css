@@ -38,6 +38,14 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes puff{0%{transform:translate(0,20px) scale(.4);opacity:0}25%{opacity:.8}100%{transform:translate(34px,-190px) scale(1.9);opacity:0}}
 .ember{width:5px;height:5px;border-radius:50%;background:#ffc861;animation:ember 2.6s linear infinite;pointer-events:none;opacity:0}
 @keyframes ember{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(14px,-90px);opacity:0}}
+.walker{opacity:0;transform-origin:50% 4%;transition:opacity 1.6s;pointer-events:none}.walker.on{opacity:1}
+.drop,.fizz{border-radius:50%;background:#fffaf0;box-shadow:0 0 0 1px rgba(107,58,60,.5);pointer-events:none;opacity:0}
+.drop{width:5px;height:8px}.dripping .drop{animation:drop 1.8s ease-in infinite}
+@keyframes drop{0%{opacity:0}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
+.fizz{width:9px;height:9px}.fizzing .fizz{animation:fizz 1.3s ease-out infinite}
+@keyframes fizz{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-62px) scale(1.2)}}
+.hit{pointer-events:none;border-radius:50%;background:repeating-conic-gradient(#fffaf0 0 7deg,transparent 7deg 36deg);-webkit-mask-image:radial-gradient(closest-side,transparent 42%,#000 44%);mask-image:radial-gradient(closest-side,transparent 42%,#000 44%);animation:hit .36s ease-out both}
+@keyframes hit{from{scale:.4}to{scale:1.3;opacity:0}}
 .pin{width:44px;height:44px;min-height:0;margin:-22px 0 0 -22px;padding:0;scale:var(--pin,1);background:none;color:#fff;z-index:3}
 .pin i{display:grid;place-items:center;width:34px;height:34px;margin:5px;border-radius:50%;background:var(--c,#a94a31);border:2.5px solid #fff8ea;box-shadow:0 2px 0 rgba(44,27,34,.35)}
 .pin i::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fff8ea;animation:ring 2.2s ease-out infinite}
@@ -53,6 +61,10 @@ button:disabled{opacity:.45;cursor:default}
 #cover h1{font:800 clamp(40px,5.2vw,76px)/.95 var(--title);margin:.3em 0 .35em;text-wrap:balance}
 #cover p{margin:0 0 22px;max-width:36ch;font-size:18px}
 #cover .brand{font:700 21px var(--title);margin:0}#cover .brand span{margin-left:6px;opacity:.8}
+#picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#picks button{display:flex;align-items:center;gap:9px;padding:4px 16px 4px 4px;background:none;color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(251,240,221,.45);font-size:15px}
+#picks button:hover{background:rgba(251,240,221,.12)}#picks [aria-pressed=true],#picks [aria-pressed=true]:hover{background:var(--cream);color:var(--ink)}
+#picks img{width:40px;height:40px;border-radius:50%;display:block}
 #cover #hint{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-weight:600}#hint svg{width:22px;animation:nod 1.4s ease-in-out infinite alternate}
 @keyframes nod{from{translate:0 -3px}to{translate:0 4px}}
 #cover .link{color:var(--cream);margin-top:10px}
@@ -129,4 +141,4 @@ audio{width:100%;margin:8px 0}
  #dock{padding:32px 16px 10px}#bar{gap:6px}#bar button{font-size:14px;padding:6px 12px}
  .moment{grid-template-columns:84px minmax(0,1fr)}.moment .pic{width:84px;height:110px}
 }
-@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01s!important}#petals,.puff,.ember{display:none}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01s!important}#petals,.puff,.ember,.drop,.fizz{display:none}}

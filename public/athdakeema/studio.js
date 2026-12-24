@@ -211,4 +211,5 @@ async function listOwn() {
 connect();
 $('#make').onclick = openStudio;
 cover(SAMPLE, true);                             // keeps the #memory in the address, for people who followed a link to one
+followHash();
 document.fonts?.ready.then(() => mode === 'cover' && glide(true));
