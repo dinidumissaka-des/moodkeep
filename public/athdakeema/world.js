@@ -23,7 +23,7 @@ const FLOWER = `<svg class="flower" viewBox="0 0 30 30" aria-hidden="true">${[0,
    Scrolling is the journey. Stop 0 is the cover, stops 1 to n are the scenes, stop n + 1 is the whole picture.
    The camera always glides towards the place the scroll points at, unless someone has taken hold of it (free). */
 const cam = { x: W / 2, y: H / 2, s: .3 };
-let free = false, closer = null, gliding = 0;
+let free = false, closer = null, gliding = 0, crisp = 0;
 const onCover = () => mode === 'cover';
 const stops = () => story.scenes.length + 1, seg = () => Math.round(innerHeight * 1.3), pos = () => Math.min(stops(), Math.max(0, track.scrollTop / seg()));
 function room(cover = onCover()) {              // the part of the screen that words and buttons leave free
@@ -88,16 +88,19 @@ function glide(now) {                           // now: go there without travell
   if (free || !story) return;
   if (now || calm) { cancelAnimationFrame(gliding); gliding = 0; Object.assign(cam, wanted()); return place(); }
   if (gliding) return;
-  let last = performance.now(); world.classList.add('moving');
+  let last = performance.now();
   const step = t => {
     if (free) { gliding = 0; return; }
     const w = wanted(), f = 1 - Math.exp(-Math.min(60, t - last) / 110); last = t;
     cam.x += (w.x - cam.x) * f; cam.y += (w.y - cam.y) * f; cam.s *= (w.s / cam.s) ** f;
     const near = Math.hypot(w.x - cam.x, w.y - cam.y) * cam.s < .4 && Math.abs(w.s / cam.s - 1) < .0008;
-    if (near) { Object.assign(cam, w); gliding = 0; world.classList.remove('moving'); } else gliding = requestAnimationFrame(step);
+    // moving, the picture is one ready-made sheet; when its size has settled it is drawn afresh once, so that it is sharp
+    const settled = Math.abs(w.s / cam.s - 1) < .0008, fresh = settled && Math.abs(crisp / w.s - 1) > .0005;
+    if (settled) cam.s = w.s; world.classList.toggle('moving', !fresh); if (fresh) crisp = w.s;
+    if (near && !fresh) { Object.assign(cam, w); gliding = 0; } else gliding = requestAnimationFrame(step);
     place();
   };
-  gliding = requestAnimationFrame(step); Deep.after();
+  gliding = requestAnimationFrame(step);
 }
 const lay = () => { track.style.setProperty('--long', stops() * seg() + 'px'); };
 stage.addEventListener('scroll', () => { stage.scrollTop = stage.scrollLeft = 0; });   // focus must never shift the picture
@@ -232,11 +235,11 @@ function show(next) {
   story = next; story.scenes.forEach((c, i) => c.i = i);
   poster = story.art ? buildIllustrated(story) : buildOwn(story);
   world.style.cssText = `width:${W}px;height:${H}px`;
-  world.replaceChildren(poster); lay(); Deep.show(story);
+  world.replaceChildren(poster); lay();
 }
 /* how much of the picture has colour: 'all', or a list of scene numbers */
 function light(which) {
-  const on = i => which === 'all' || which.includes(i); Deep.light(which);
+  const on = i => which === 'all' || which.includes(i);
   poster.querySelectorAll('.part').forEach((e, i) => e.classList.toggle('on', on(i)));
   poster.querySelectorAll('.arch').forEach((e, i) => e.classList.toggle('on', on(i)));
   poster.querySelectorAll('.quote').forEach((e, i) => e.classList.toggle('on', on(i)));

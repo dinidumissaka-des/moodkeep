@@ -4,7 +4,7 @@ const RICE = {
   about: 'Leelawathi cooks rice almost every day, in a clay pot, on a wood fire. Come into the kitchen. Touch the picture, and it answers.',
   credit: 'A real story, in Leelawathi’s own words. The voice and pictures are AI-made. They are not a recording or a real likeness.',
   end: 'All of it, in one picture. Just a pot of rice. Touch any part to go back to it.',
-  art: 'rice.webp', untold: 'rice-untold.jpg', map: 'rice-map.webp', extras: 'hearth',
+  art: 'rice.webp', untold: 'rice-untold.jpg', extras: 'hearth',
   marks: [[720, 250], [62, 385], [345, 625], [800, 500], [690, 615], [765, 1290], [242, 950], [690, 1050], [275, 1170], [915, 960], [522, 1260], [450, 1680]],
   scenes: [
     { layer: 'place', name: 'Kalugala', from: 0, to: 25.65, cam: [420, 40, 540, 390], show: [310, -60, 780, 620], act: 'look', keep: [[540, 90, 300, 260]],
