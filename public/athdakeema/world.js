@@ -74,7 +74,7 @@ function course() {                             // where the scroll alone puts t
   const c = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s * (b.s / a.s) ** e * dip, mx: a.mx + (b.mx - a.mx) * e, my: a.my + (b.my - a.my) * e };
   return k && k + 1 < stops() ? { ...c, ...inside({ ...c, s: Math.max(c.s, fill()) }) } : c;
 }
-const PAPER = 512, sheetAt = { x: 0, y: 0, cx: null, cy: 0 };
+const PAPER = 384, sheetAt = { x: 0, y: 0, cx: null, cy: 0 };
 function paper() {                               // the grain moves as far as the middle of the picture moved, and starts again after one sheet
   if (sheetAt.cx !== null) { sheetAt.x = (sheetAt.x - (cam.x - sheetAt.cx) * cam.s) % PAPER; sheetAt.y = (sheetAt.y - (cam.y - sheetAt.cy) * cam.s) % PAPER; }
   sheetAt.cx = cam.x; sheetAt.cy = cam.y; const d = devicePixelRatio || 1;

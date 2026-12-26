@@ -38,7 +38,7 @@ button:disabled{opacity:.45;cursor:default}
 /* depth: the canvas carries the drawing, and what lies on it slides with it */
 .poster>.spot{translate:var(--go,0px)}
 /* the paper: one grain over the drawing and what hangs in front of it. It keeps its size and travels with the picture */
-#grain{position:absolute;inset:-512px;background:url(grain.webp) 0 0/512px;pointer-events:none;z-index:3;will-change:transform}
+#grain{position:absolute;inset:-384px;background:url(grain.webp) 0 0/384px;pointer-events:none;z-index:3;will-change:transform}
 #near{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 .sprig{position:absolute;transition:translate 1s cubic-bezier(.2,.7,.2,1),scale 1s cubic-bezier(.2,.7,.2,1),opacity .7s}
 .sprig.l{left:0}.sprig.r{right:0}.sprig.t{top:0}.sprig.b{bottom:0}
