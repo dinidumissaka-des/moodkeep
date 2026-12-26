@@ -209,18 +209,21 @@ audio{width:100%;margin:8px 0}
 #picks .frame-in svg .fl,#picks .frame-in svg>path:nth-of-type(-n+3),#picks .frame-in svg>path:nth-of-type(n+7),#picks .frame-in svg>circle{display:none}
 #picks .plate{z-index:1;bottom:calc(var(--foot) - 16px + (var(--ch) - var(--top) - var(--foot) - var(--pic)*.896)/2)}
 @media(min-width:801px){                          /* side by side, the full height of the screen */
- #cover:not(.alone){--cw:calc((100vw - 2vw)/3);--ch:100dvh;--k:min(100dvh/1978,var(--cw)/900);--top:calc(var(--k)*235 + 150px);--foot:calc(var(--k)*98 + 26px);padding:0}
- #picks{position:absolute;inset:0;gap:1vw}
+ #cover:not(.alone){--g:clamp(16px,1.7vw,34px);--cw:calc((100vw - 4*var(--g))/3);--ch:calc(100dvh - 2*var(--g));--k:min(var(--ch)/1978,var(--cw)/900);--top:calc(var(--k)*235 + 150px);--foot:calc(var(--k)*98 + 26px);padding:0}
+ /* the strip of paper around and between the cards is one width everywhere, with a row of flowers down its middle */
+ #cover:not(.alone){--fl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23f0c9b3' stroke='%234a2430' stroke-width='1.3'%3E%3Cpath d='M16 4C22 8 22 13 16 16C10 13 10 8 16 4Z' transform='rotate(0 16 16)'/%3E%3Cpath d='M16 4C22 8 22 13 16 16C10 13 10 8 16 4Z' transform='rotate(90 16 16)'/%3E%3Cpath d='M16 4C22 8 22 13 16 16C10 13 10 8 16 4Z' transform='rotate(180 16 16)'/%3E%3Cpath d='M16 4C22 8 22 13 16 16C10 13 10 8 16 4Z' transform='rotate(270 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2' fill='%23a94a31'/%3E%3C/svg%3E");background:url(grain.webp) 0 0/384px,#f7edda}
+ /* --h and --v: from one flower to the next. A flower falls exactly where two strips cross */
+ #picks{position:absolute;inset:0;padding:var(--g);gap:var(--g);--h:calc((var(--cw) + var(--g))/7);--v:calc((var(--ch) + var(--g))/11);background:var(--fl) 0 calc(var(--g)/2 - var(--v)/2)/var(--g) var(--v) repeat-y,var(--fl) calc(var(--g) + var(--cw)) calc(var(--g)/2 - var(--v)/2)/var(--g) var(--v) repeat-y,var(--fl) calc(2*var(--g) + 2*var(--cw)) calc(var(--g)/2 - var(--v)/2)/var(--g) var(--v) repeat-y,var(--fl) 100% calc(var(--g)/2 - var(--v)/2)/var(--g) var(--v) repeat-y,var(--fl) calc(var(--g)/2 - var(--h)/2) 0/var(--h) var(--g) repeat-x,var(--fl) calc(var(--g)/2 - var(--h)/2) 100%/var(--h) var(--g) repeat-x}
  /* the sign hangs inside the middle card, from one side of its border to the other */
- #cover:not(.alone) #sign{position:absolute;top:calc(var(--k)*232);left:50%;translate:-50% 0;width:calc(var(--cw) - var(--b)*2 - 14px);max-width:none;margin:0;padding:10px 14px 13px;container-type:inline-size}
- #cover:not(.alone) #coverTitle{font-size:min(14.4cqi,9vh,96px)}#cover:not(.alone) #coverText{font-size:clamp(14px,4.4cqi,18px);padding:0 4px}
+ #cover:not(.alone) #sign{position:absolute;top:calc(var(--g) + var(--k)*232);left:50%;translate:-50% 0;width:calc(var(--cw) - var(--b)*2 - 14px);max-width:none;margin:0;padding:10px 14px 13px;container-type:inline-size}
+ #cover:not(.alone) #coverTitle{font-size:min(14.4cqi,9vh,96px)}#cover:not(.alone) #coverText{font-size:clamp(13px,4.4cqi,18px);padding:0}
 }
 @media(max-width:800px){                          /* one below the other */
- #cover:not(.alone){--cw:calc(100vw - 20px);--ch:calc((100dvh - 158px)/3);--k:calc(var(--ch)/1254);--top:calc(var(--k)*98 + 5px);--foot:calc(var(--k)*98 + 14px);padding:10px 0;justify-content:space-between}
- #cover:not(.alone) #sign{margin:0;width:calc(100vw - 20px);max-width:none}#picks{gap:8px}#picks .plate{bottom:calc(var(--k)*98 + 5px)}
+ #cover:not(.alone){--cw:calc(100vw - 20px);--ch:calc((100dvh - 150px)/3);--k:calc(var(--ch)/1254);--top:calc(var(--k)*98 + 5px);--foot:calc(var(--k)*98 + 14px);padding:10px 0;justify-content:space-between}
+ #cover:not(.alone) #sign{margin:0;width:calc(100vw - 20px);max-width:none}#picks{gap:10px}#picks .plate{bottom:calc(var(--k)*98 + 5px)}
 }
-@media(max-width:800px) and (max-height:700px){#cover:not(.alone){--ch:calc((100dvh - 92px)/3)}#picks{gap:6px}#picks .plate{font-size:15px;padding:3px 12px 4px}}
+@media(max-width:800px) and (max-height:700px){#cover:not(.alone){--ch:calc((100dvh - 94px)/3)}#picks .plate{font-size:15px;padding:3px 12px 4px}}
 @media(min-width:801px) and (max-height:560px){          /* and on a phone on its side */
- #cover:not(.alone){--top:calc(var(--k)*150 + 46px);--foot:calc(var(--k)*98 + 18px)}#cover:not(.alone) #sign{top:calc(var(--k)*120 + 4px);width:calc(var(--cw) - var(--k)*580);padding:1px 8px 4px;outline-offset:-5px}#cover:not(.alone) #coverTitle{font-size:min(25px,13.6cqi)}
+ #cover:not(.alone){--top:calc(var(--k)*150 + 46px);--foot:calc(var(--k)*98 + 18px)}#cover:not(.alone) #sign{top:calc(var(--g) + var(--k)*120 + 4px);width:calc(var(--cw) - var(--k)*580);padding:1px 8px 4px;outline-offset:-5px}#cover:not(.alone) #coverTitle{font-size:min(25px,13.6cqi)}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01s!important}#petals,.puff,.ember,.drop,.fizz{display:none}}
