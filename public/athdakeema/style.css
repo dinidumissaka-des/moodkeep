@@ -81,7 +81,7 @@ button:disabled{opacity:.45;cursor:default}
 #cover{background:url(grain.webp) 0 0/384px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 17L39 28L28 39L17 28Z' fill='%23f0c9b3' stroke='%234a2430' stroke-opacity='.35' stroke-width='1.2'/%3E%3Ccircle cx='28' cy='28' r='2.6' fill='%23a94a31' fill-opacity='.55'/%3E%3Ccircle cx='0' cy='0' r='2' fill='%234a2430' fill-opacity='.3'/%3E%3Ccircle cx='56' cy='0' r='2' fill='%234a2430' fill-opacity='.3'/%3E%3Ccircle cx='0' cy='56' r='2' fill='%234a2430' fill-opacity='.3'/%3E%3Ccircle cx='56' cy='56' r='2' fill='%234a2430' fill-opacity='.3'/%3E%3C/svg%3E") 0 0/56px,#f7edda}
 #picks{display:flex;gap:1vw}
 #cover{background:url(grain.webp) 0 0/384px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='%234a2430' stroke-opacity='.16' stroke-width='1.2'/%3E%3Cg fill='%23f0c9b3' stroke='%234a2430' stroke-opacity='.4' stroke-width='1'%3E%3Cpath d='M32 21C37 25 37 30 32 32C27 30 27 25 32 21Z'/%3E%3Cpath d='M32 21C37 25 37 30 32 32C27 30 27 25 32 21Z' transform='rotate(90 32 32)'/%3E%3Cpath d='M32 21C37 25 37 30 32 32C27 30 27 25 32 21Z' transform='rotate(180 32 32)'/%3E%3Cpath d='M32 21C37 25 37 30 32 32C27 30 27 25 32 21Z' transform='rotate(270 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%23a94a31' fill-opacity='.6'/%3E%3Ccircle cx='0' cy='0' r='2.4' fill='%234a2430' fill-opacity='.25'/%3E%3Ccircle cx='64' cy='0' r='2.4' fill='%234a2430' fill-opacity='.25'/%3E%3Ccircle cx='0' cy='64' r='2.4' fill='%234a2430' fill-opacity='.25'/%3E%3Ccircle cx='64' cy='64' r='2.4' fill='%234a2430' fill-opacity='.25'/%3E%3C/svg%3E") 0 0/64px,#f7edda}
-.pane,#window{position:relative;display:block;width:var(--w);padding:0;border-radius:0;background:none;color:inherit}#window,.alone{--c:#8a3f4d}.frame-in{display:block}.corner{display:none}
+.pane,#window{position:relative;display:block;width:var(--w);padding:0;border-radius:0;background:none;color:inherit}#window,.alone{--c:#8a3f4d}.frame-in{display:block}
 #cover image{translate:calc(var(--px)*-11px) calc(var(--py)*-8px);scale:1.09;transform-origin:50% 45%;transform-box:view-box;transition:translate .7s cubic-bezier(.2,.7,.2,1),scale 1.2s cubic-bezier(.2,.7,.2,1)}
 .pane:hover image,.pane:focus-visible image,.pane.wait image,#window:hover image{scale:1.16}
 .plate{position:absolute;left:50%;bottom:-16px;translate:-50% 0;padding:7px 20px 8px;background:#f7edda;border:1.5px solid #4a2430;font:400 18px/1.2 var(--note);white-space:nowrap;transition:background .25s,color .25s}
@@ -200,28 +200,27 @@ audio{width:100%;margin:8px 0}
 @media(min-width:801px) and (max-height:560px){          /* a phone on its side */
  #cover{--w:min((100dvh - 138px)*1.1,29.5vw);padding:34px 0 6px}#cover #coverText{display:none}#coverTitle{font-size:26px}.plate{bottom:-13px;padding:4px 12px 5px;font-size:15px}.top{inset-block-start:0}#cover #begin{margin-top:6px;min-height:44px;padding-block:6px}.alone{--w:min((100dvh - 180px)*1.1,60vw)!important}
 }
-@media(min-width:801px){                          /* the three windows stand the full height of the screen, side by side */
- #cover:not(.alone){--top:232px;--foot:64px;--edge:14px;padding:0}
+/* the three cards. --k is the size of the carved border: 1 would be the size it is drawn at. The border's sides hold whole lengths of vine */
+#cover:not(.alone){--b:calc(var(--k)*118);--pic:min(var(--cw) - var(--b)*2 - 14px,(var(--ch) - var(--top) - var(--foot))*1.116)}
+#cover:not(.alone) .pane{flex:none;width:var(--cw);height:var(--ch)}
+#picks .frame-in{height:100%;display:flex;align-items:center;justify-content:center;padding:var(--top) 0 var(--foot);position:relative;border-radius:calc(var(--k)*40);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z' fill='none' stroke='%23f0c9b3' stroke-opacity='.35' stroke-width='1.2'/%3E%3Cg fill='%23f0c9b3' fill-opacity='.6'%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z'/%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z' transform='rotate(90 24 24)'/%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z' transform='rotate(180 24 24)'/%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z' transform='rotate(270 24 24)'/%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='48' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='48' r='1.8'/%3E%3Ccircle cx='48' cy='48' r='1.8'/%3E%3C/g%3E%3C/svg%3E") 0 0/48px,var(--c)}
+#picks .frame-in::after{content:"";position:absolute;inset:0;pointer-events:none;border-style:solid;border-width:calc(var(--k)*265) calc(var(--k)*285);border-image:url(vine.webp) 265 285/calc(var(--k)*265) calc(var(--k)*285) round}
+#picks .frame-in svg{position:relative;z-index:1;width:var(--pic);flex:none}
+#picks .frame-in svg .fl,#picks .frame-in svg>path:nth-of-type(-n+3),#picks .frame-in svg>path:nth-of-type(n+7),#picks .frame-in svg>circle{display:none}
+#picks .plate{z-index:1;bottom:calc(var(--foot) - 16px + (var(--ch) - var(--top) - var(--foot) - var(--pic)*.896)/2)}
+@media(min-width:801px){                          /* side by side, the full height of the screen */
+ #cover:not(.alone){--cw:calc((100vw - 2vw)/3);--ch:100dvh;--k:min(100dvh/1978,var(--cw)/900);--top:calc(var(--k)*235 + 150px);--foot:calc(var(--k)*98 + 26px);padding:0}
  #picks{position:absolute;inset:0;gap:1vw}
- #picks .pane{flex:1;width:auto;height:100%}
- #picks .frame-in{height:100%;display:flex;align-items:center;justify-content:center;padding:var(--top) 0 var(--foot);position:relative;border:1.6px solid #4a2430;box-shadow:inset 0 0 0 8px #f7edda,inset 0 0 0 9.6px #4a2430;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z' fill='none' stroke='%23f0c9b3' stroke-opacity='.35' stroke-width='1.2'/%3E%3Cg fill='%23f0c9b3' fill-opacity='.6'%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z'/%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z' transform='rotate(90 24 24)'/%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z' transform='rotate(180 24 24)'/%3E%3Cpath d='M24 15C28 19 28 22 24 24C20 22 20 19 24 15Z' transform='rotate(270 24 24)'/%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='48' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='48' r='1.8'/%3E%3Ccircle cx='48' cy='48' r='1.8'/%3E%3C/g%3E%3C/svg%3E") 0 0/48px,var(--c)}
- #picks .frame-in::before,#picks .frame-in::after{content:"";position:absolute;left:14px;right:14px;height:26px;border-block:1.5px solid #4a2430;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 3C18 8 17 16 11 19C5 16 4 8 11 3Z' fill='%23f0c9b3' stroke='%234a2430' stroke-width='1.2'/%3E%3Cpath d='M11 8V16' stroke='%234a2430' stroke-opacity='.5'/%3E%3Ccircle cx='0' cy='11' r='1.6' fill='%234a2430'/%3E%3Ccircle cx='22' cy='11' r='1.6' fill='%234a2430'/%3E%3C/svg%3E") 0 50%/22px 22px repeat-x,#f7edda}
- #picks .frame-in svg .fl{display:none}
- #picks .corner{display:block;position:absolute;width:40px;height:40px;pointer-events:none}#picks .corner svg{width:100%;height:100%}#picks .pane .corner svg.flower{display:block;width:40px;height:40px;max-width:none}
- #picks .corner.tl{top:50px;left:22px}#picks .corner.tr{top:50px;right:22px}#picks .corner.bl{bottom:50px;left:22px}#picks .corner.br{bottom:50px;right:22px}
- #picks .frame-in::before{top:14px}#picks .frame-in::after{bottom:14px;scale:1 -1}
- #picks .pane{container-type:size}#picks .frame-in svg{width:min(100cqw - 56px,(100cqh - var(--top) - var(--foot) - 10px)*1.116)}
- #picks .frame-in svg>path:nth-of-type(-n+3),#picks .frame-in svg>path:nth-of-type(n+7),#picks .frame-in svg>circle{display:none}
- #picks .plate{bottom:calc(var(--foot) - 16px + (100cqh - var(--top) - var(--foot) - min(100cqw - 56px,(100cqh - var(--top) - var(--foot) - 10px)*1.116)*.896)/2)}
- /* the sign hangs inside the middle panel, right under its strip and exactly as wide */
- #cover:not(.alone) #sign{position:absolute;top:52px;left:50%;translate:-50% 0;width:calc((100% - 2vw)/3 - 2*var(--edge) - 3px);max-width:none;margin:0;padding:12px 16px 15px;container-type:inline-size}
- #cover:not(.alone) #coverTitle{font-size:min(14.4cqi,10vh,96px)}#cover:not(.alone) #coverText{font-size:clamp(14px,4.2cqi,18px);padding:0 4px}
- #picks .pane:nth-child(2) :is(.tl,.tr){display:none}
+ /* the sign hangs inside the middle card, from one side of its border to the other */
+ #cover:not(.alone) #sign{position:absolute;top:calc(var(--k)*232);left:50%;translate:-50% 0;width:calc(var(--cw) - var(--b)*2 - 14px);max-width:none;margin:0;padding:10px 14px 13px;container-type:inline-size}
+ #cover:not(.alone) #coverTitle{font-size:min(14.4cqi,9vh,96px)}#cover:not(.alone) #coverText{font-size:clamp(14px,4.4cqi,18px);padding:0 4px}
 }
+@media(max-width:800px){                          /* one below the other */
+ #cover:not(.alone){--cw:calc(100vw - 20px);--ch:calc((100dvh - 158px)/3);--k:calc(var(--ch)/1254);--top:calc(var(--k)*98 + 5px);--foot:calc(var(--k)*98 + 14px);padding:10px 0;justify-content:space-between}
+ #cover:not(.alone) #sign{margin:0;width:calc(100vw - 20px);max-width:none}#picks{gap:8px}#picks .plate{bottom:calc(var(--k)*98 + 5px)}
+}
+@media(max-width:800px) and (max-height:700px){#cover:not(.alone){--ch:calc((100dvh - 92px)/3)}#picks{gap:6px}#picks .plate{font-size:15px;padding:3px 12px 4px}}
 @media(min-width:801px) and (max-height:560px){          /* and on a phone on its side */
- #cover:not(.alone){--top:92px;--foot:44px}#cover:not(.alone) #sign{top:38px;padding:2px 10px 5px;outline-offset:-5px}#cover:not(.alone) #coverTitle{font-size:26px}
- #picks .frame-in::before,#picks .frame-in::after{height:18px}#picks .corner{scale:.6}#picks .corner.tl,#picks .corner.tr{top:32px}#picks .corner.bl,#picks .corner.br{bottom:32px}
+ #cover:not(.alone){--top:calc(var(--k)*150 + 46px);--foot:calc(var(--k)*98 + 18px)}#cover:not(.alone) #sign{top:calc(var(--k)*120 + 4px);width:calc(var(--cw) - var(--k)*580);padding:1px 8px 4px;outline-offset:-5px}#cover:not(.alone) #coverTitle{font-size:min(25px,13.6cqi)}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01s!important}#petals,.puff,.ember,.drop,.fizz{display:none}}

@@ -13,7 +13,7 @@ const Front = (() => {
       <path class="rim" d="M6 66H474V424H6Z"/><path class="rule" fill="url(#${id}l)" d="M14 74H240V416H14Z"/><path class="rule" fill="url(#${id}r)" d="M240 74H466V416H240Z"/>
       <path class="rim" d="M106 424A230 230 0 1 1 374 424Z"/><path class="b" d="${ROUND}"/>
       <g clip-path="url(#${id})">${src ? `<image href="${esc(src)}" width="480" height="480" preserveAspectRatio="xMidYMid slice"/>` : `<g transform="translate(120 110) scale(8)">${bare}</g>`}</g><path class="line" d="${ROUND}"/>
-      ${[[30, 90], [450, 90], [30, 400], [450, 400]].map(p => flower(...p)).join('')}</svg>` + ['tl', 'tr', 'bl', 'br'].map(k => `<i class="corner ${k}" aria-hidden="true">${FLOWER}</i>`).join('');
+      ${[[30, 90], [450, 90], [30, 400], [450, 400]].map(p => flower(...p)).join('')}</svg>`;
     return h;
   }
 
