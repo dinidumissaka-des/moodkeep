@@ -48,21 +48,31 @@ function inside(c) {
   const [x, y, w, h] = limits(), a = innerWidth / 2 / c.s, b = innerHeight / 2 / c.s, mid = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
   return { s: c.s, x: mid(c.x, x + a, x + w - a), y: mid(c.y, y + b, y + h - b) };
 }
+/* Looking around: the camera pans towards the pointer. The drawing moves as one solid sheet and is never bent.
+   Each stop comes a little closer than it has to, so that there is always some picture left to pan to. mx, my is how far. */
+const pan = { x: 0, y: 0 }, mouse = matchMedia('(hover:hover)').matches;
+function roomy(c) {
+  const s = c.s * (calm || !mouse ? 1 : 1.08), [x, y, w, h] = limits(), a = innerWidth / 2 / s, b = innerHeight / 2 / s;
+  const mx = Math.min(innerWidth * (mouse ? .065 : .02) / s, Math.max(0, w / 2 - a)), my = Math.min(innerHeight * (mouse ? .06 : .02) / s, Math.max(0, h / 2 - b));
+  const mid = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
+  return { s, x: mid(c.x, x + a + mx, x + w - a - mx), y: mid(c.y, y + b + my, y + h - b - my), mx, my };
+}
 /* what the camera sees at one stop: the point of the picture in the middle of the screen, and the scale */
 function sight(k) {
   const r = room(k === 0), all = k === 0 || k === stops();
   if (!all) {
     const f = k - 1 === at && closer || story.rects[k - 1], s = Math.max(fill(), goal(f, r).s), more = Math.max(0, f[3] - r.h / s) / 2;
-    return inside({ s, x: f[0] + f[2] / 2 + (innerWidth / 2 - r.x - r.w / 2) / s, y: f[1] + f[3] / 2 + more * (k - 1 === at ? tilt : -1) + (innerHeight / 2 - r.y - r.h / 2) / s });
+    return roomy({ s, x: f[0] + f[2] / 2 + (innerWidth / 2 - r.x - r.w / 2) / s, y: f[1] + f[3] / 2 + more * (k - 1 === at ? tilt : -1) + (innerHeight / 2 - r.y - r.h / 2) / s });
   }
   let c = goal(wholeRect(), r); if (k) c = held(c, r);
-  return { s: c.s, x: c.x + (innerWidth / 2 - r.x - r.w / 2) / c.s, y: c.y + (innerHeight / 2 - r.y - r.h / 2) / c.s };
+  return { s: c.s, x: c.x + (innerWidth / 2 - r.x - r.w / 2) / c.s, y: c.y + (innerHeight / 2 - r.y - r.h / 2) / c.s, mx: 16 / c.s, my: 12 / c.s };
 }
-function wanted() {
+function wanted() { const c = course(); return calm ? c : { s: c.s, x: c.x + pan.x * c.mx, y: c.y + pan.y * c.my }; }
+function course() {                             // where the scroll alone puts the camera
   const p = pos(), k = Math.min(stops() - 1, Math.floor(p)), t = p - k, a = sight(k); if (!t) return a;
   const b = sight(k + 1), e = t * t * (3 - 2 * t), dip = 1 - .14 * Math.sin(Math.PI * e) * (k ? Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 500) : 0);
-  const c = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s * (b.s / a.s) ** e * dip };
-  return k && k + 1 < stops() ? inside({ ...c, s: Math.max(c.s, fill()) }) : c;
+  const c = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s * (b.s / a.s) ** e * dip, mx: a.mx + (b.mx - a.mx) * e, my: a.my + (b.my - a.my) * e };
+  return k && k + 1 < stops() ? { ...c, ...inside({ ...c, s: Math.max(c.s, fill()) }) } : c;
 }
 function place() {
   if (free) Object.assign(cam, cam.s >= fill() ? inside(cam) : { x: Math.min(W, Math.max(0, cam.x)), y: Math.min(H, Math.max(0, cam.y)) });

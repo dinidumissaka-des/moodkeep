@@ -2,7 +2,7 @@
 const voice = new Audio(); voice.preload = 'auto';
 /* Load the whole recording first, so that jumping between scenes works on any server. */
 const fetchVoice = s => s.fetched ??= fetch(s.audio).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { s.audio = URL.createObjectURL(b); }).catch(() => {});
-let mode = 'cover', at = 0, full = true, seen = new Set(), run = null, muted = false, blocked = false;   // full: the whole picture keeps its colour
+let mode = 'cover', at = 0, full = true, seen = new Set(), did = new Set(), run = null, muted = false, blocked = false;   // full: the whole picture keeps its colour
 
 /* ---------- clock: follows the recording, or counts by itself when there is none ---------- */
 function play(from, to, onTime, onEnd) {
@@ -60,53 +60,89 @@ function enter() {
   Sound.ready([...new Set(['leaf', 'paper', ...story.scenes.flatMap(c => (c.pins || []).map(p => p.sound)), ...(HANDS[story.extras] || [])].filter(n => n && !NOISES[n]))]);
   if (!story.audio) setTimeout(() => { if (mode !== 'cover' && Sound.stuck) needTap(); }, 400);
 }
-function tidy() { stop(); clearPins(); beckon(null); $('#whole').hidden = false; closer = null; dock.classList.remove('go'); $('#ring').classList.remove('over'); bar('pause'); bar('more'); }
+function tidy() { stop(); clearPins(); beckon(null); $('#whole').hidden = !full && !story.mine; closer = null; dock.classList.remove('go', 'wait'); $('#ring').classList.remove('over'); bar('pause'); bar('more'); }
 const cracked = yes => { const w = $('.whole', poster); if (w) w.style.opacity = yes ? 0 : 1; };
 
 /* ---------- the scroll ---------- */
-let trip = 0, rest = 0, was = 0, here = 0, way = 1;   // the running journey, the pause timer, last position, the stop we are at, direction
+let trip = 0, rest = 0, was = 0, here = 0, way = 1, landed = 0;   // the running journey, the pause timer, last position, the stop we are at, direction, when the last journey ended
 function look() {                                     // what the scroll position alone decides
   const p = pos(), c = $('#cover');
   const was = dock.hidden; c.style.opacity = Math.max(0, 1 - p * 3.2); c.hidden = p > .32; dock.hidden = $('#bar').hidden = p <= .32;
   if (was && !dock.hidden && say.firstChild) { tear(); perch(true); }     // a note has no size, and so no place, until it can be seen
 }
 function travel(k) {                                  // go to a stop, starting its part at once so that voice and camera move together
-  cancelAnimationFrame(trip); clearTimeout(rest); trip = 0; free = false; stage.classList.remove('free');
+  halted(); clearTimeout(rest); free = false; stage.classList.remove('free');
   const from = track.scrollTop, to = k * seg(), ms = calm ? 0 : Math.min(3200, 900 + 700 * Math.abs(to - from) / seg()), t0 = performance.now();
   if (k !== here || mode === 'away') arrive(k);
   if (Math.abs(to - from) < 2) return glide();
   const step = now => {
     const t = ms ? Math.min(1, (now - t0) / ms) : 1, e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
     track.scrollTop = was = from + (to - from) * e; look(); glide();
-    trip = t < 1 ? requestAnimationFrame(step) : 0;
+    if (t < 1) trip = requestAnimationFrame(step); else { halted(); landed = performance.now(); }
   };
-  trip = requestAnimationFrame(step);
+  track.classList.add('going'); trip = requestAnimationFrame(step);          // 'going' also ends the browser's own momentum
 }
 function arrive(k) {
   const first = mode === 'cover'; if (k && !first) Sound.play('leaf', .35); here = k;
   if (!k) return front();
-  if (first) { enter(); full = k === stops(); seen = new Set(); if (!full) { light([]); cracked(false); } }
+  if (first) { enter(); full = k === stops(); seen = new Set(); did = new Set(); if (!full) { light([]); cracked(false); } }
   k === stops() ? whole() : tell(k - 1);
 }
+/* One scroll, one swipe or one key press moves one stop, however hard it is. Nothing can be skipped. */
 let finger = false;
-track.addEventListener('touchstart', () => { finger = true; halted(); }, { passive: true });
-for (const n of ['touchend', 'touchcancel']) track.addEventListener(n, e => { finger = e.touches.length > 0; if (!finger) wait(); }, { passive: true });
-const halted = () => { cancelAnimationFrame(trip); trip = 0; };
-track.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) halted(); }, { passive: true });
-track.addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End| )/.test(e.key) && !e.target.closest('button')) halted(); });
+const halted = () => { cancelAnimationFrame(trip); trip = 0; track.classList.remove('going'); };
+/* The way on opens when the scene's own activity is done. Going back is always free. */
+const locked = () => here > 0 && here < stops() && !did.has(here - 1);
+function hold() {
+  $('#on').textContent = mode === 'tell' ? story.scenes[at].act === 'look' ? 'Listen first, then go on' : 'Listen, or tap the picture to start' : 'Finish this scene first, then go on';
+  dock.classList.add('wait'); clearTimeout(hold.t); hold.t = setTimeout(() => dock.classList.remove('wait'), 2600);
+  poster.classList.remove('hint'); void poster.offsetWidth; poster.classList.add('hint');
+}
+const hop = d => { if (d > 0 && locked()) return hold(); if (d > 1 && !full) d = 1; const k = Math.min(stops(), Math.max(0, here + d)); if (k !== here || mode === 'away') travel(k); };
+const shut = () => !studio.hidden || $('#begin').disabled;
+
+const roll = { t: 0, sum: 0, spent: false, dir: 0, low: 0, top: 0 };     // the wheel turn or trackpad flick that is going on
+track.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey || !studio.hidden) return;
+  const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
+  if (!d || Math.abs(e.deltaX) > Math.abs(d)) return;
+  for (let n = e.target; n && n !== track; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (d > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return;
+  e.preventDefault(); if (shut()) return;
+  const now = e.timeStamp, dir = Math.sign(d), size = Math.abs(d);
+  const fresh = now - roll.t > 180 || dir !== roll.dir                          // a pause, or the other way
+    || !trip && size > 24 && size > roll.low * 3                                // a new flick on top of the old one's tail
+    || !trip && size >= 40 && size >= roll.top * .8 && now - landed > 900;      // a wheel that is simply kept turning (a flick fades, a wheel does not)
+  if (fresh) { roll.sum = 0; roll.spent = false; roll.low = roll.top = size; }
+  roll.t = now; roll.dir = dir; roll.low = Math.min(roll.low, size); roll.top = Math.max(roll.top, size); roll.sum += size;
+  if (roll.spent || roll.sum < 12) return;
+  roll.spent = true; if (!trip || dir !== way) { way = dir; hop(dir); }
+}, { passive: false });
+
+track.addEventListener('keydown', e => {
+  if (e.target.closest('button,input,textarea,a,audio') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, Home: -99, End: 99 }[e.key]; if (!d) return;
+  e.preventDefault(); if (e.repeat || shut() || trip && Math.sign(d) === way) return;
+  way = Math.sign(d); hop(d);
+});
+
+// a finger moves the picture itself, and the picture takes over when it lets go
+track.addEventListener('touchstart', () => { finger = true; }, { passive: true });
+for (const n of ['touchend', 'touchcancel']) track.addEventListener(n, e => { finger = e.touches.length > 0; if (!finger) drift(); }, { passive: true });
 function wait() { clearTimeout(rest); rest = setTimeout(drift, 130); }
-function drift() {                                   // let go between two stops, and the picture carries you on to the next
+function drift() {
   if (trip || finger || !studio.hidden) return;
-  const p = pos(), off = p - here;
-  travel(Math.abs(off) < .03 ? here : way > 0 ? Math.ceil(p - .03) : Math.floor(p + .03));
+  const off = pos() - here;
+  if (off > .03 && way > 0 && locked()) { hold(); return travel(here); }
+  travel(Math.abs(off) < .03 || Math.sign(off) !== way ? here : here + way);
 }
 track.addEventListener('scroll', () => {
-  const y = track.scrollTop; if (trip || Math.abs(y - was) < 1) return;
-  way = y > was ? 1 : -1; was = y; free = false; stage.classList.remove('free');
+  let y = track.scrollTop; if (trip || Math.abs(y - was) < 1) return;
+  const far = Math.max((here - 1) * seg(), Math.min((here + (locked() ? .12 : 1)) * seg(), y)); if (Math.abs(far - y) > 1) track.scrollTop = y = far;
+  way = y > was ? 1 : y < was ? -1 : way; was = y; free = false; stage.classList.remove('free');
   if (mode !== 'cover' && mode !== 'away' && Math.abs(pos() - here) > .45) { tidy(); mode = 'away'; say.replaceChildren(); Deep.leaves(null); }
   look(); glide(); wait();
 }, { passive: true });
-addEventListener('resize', () => { lay(); halted(); track.scrollTop = was = here * seg(); look(); glide(true); });
+addEventListener('resize', () => { if (!story) return; lay(); halted(); track.scrollTop = was = here * seg(); look(); glide(true); });
 
 function begin() { track.focus({ preventScroll: true }); travel(1); }
 function tell(i) {
@@ -135,11 +171,11 @@ function touch(i) {
   Sound.layer('bed', c.bed); title(c.name || LAYERS[c.layer].name, c.layer); Sound.play('paper', .3);
   beckon(next ? { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : story.marks[i + 1], label: `Go on to ${next.name || LAYERS[next.layer].name}`, inner: icon(next.layer), colour: LAYERS[next.layer].colour, go: () => travel(i + 2) }
     : { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : [W / 2, 0], label: 'See the whole picture', inner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', colour: '#a94a31', go: () => travel(stops()) });
-  closer = c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : null; dock.classList.add('go'); say.replaceChildren();
+  closer = c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : null; say.replaceChildren(); if (did.has(i)) ready();
   ACTS[c.act](c, text => { speak(text ?? c.done); ready(); });
   if (!say.firstChild) speak(c.ask); glide();
 }
-const ready = () => beckoning?.classList.add('ready');
+const ready = () => { did.add(at); beckoning?.classList.add('ready'); dock.classList.remove('wait'); $('#on').textContent = 'Scroll to go on'; dock.classList.add('go'); };
 function whole() {
   const finished = seen.size === story.scenes.length;
   tidy(); Deep.leaves(null); $('#whole').hidden = true; mode = 'explore'; full = true; light('all'); cracked(true);
@@ -156,8 +192,8 @@ function tapped(x, y) {
   let k = 0, near = Infinity;
   story.marks.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - y); if (d < near) [k, near] = [i, d]; });
   const [a, b, w, h] = story.rects[at] || [], inside = mode !== 'explore' && x > a && x < a + w && y > b && y < b + h;
-  if (!inside) travel(k + 1);
-  else if (mode === 'tell') touch(at);
+  if (!inside) mode !== 'explore' && k + 1 > here ? hop(1) : travel(k + 1);
+  else if (mode === 'tell') story.scenes[at].act === 'look' && !did.has(at) ? hold() : touch(at);
   else { poster.classList.remove('hint'); void poster.offsetWidth; poster.classList.add('hint'); }
 }
 let picked = SAMPLE;                                  // which illustrated story the cover offers

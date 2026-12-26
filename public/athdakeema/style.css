@@ -16,7 +16,7 @@ button:disabled{opacity:.45;cursor:default}
 
 /* the picture */
 #track{position:fixed;inset:0;overflow:hidden scroll;overscroll-behavior:none;scrollbar-width:none;outline:none}
-#track:has(#begin:disabled){overflow:hidden}
+#track:has(#begin:disabled),#track.going{overflow:hidden}
 #track::-webkit-scrollbar{display:none}
 #track::after{content:"";display:block;height:var(--long,0)}
 #stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;touch-action:pan-y;cursor:grab}
@@ -97,7 +97,7 @@ button:disabled{opacity:.45;cursor:default}
 #part{margin:0 0 5px;font-size:14px;font-weight:600;line-height:1.2;color:var(--c);display:flex;align-items:center;gap:6px}#part:empty{display:none}#part svg{width:17px;height:17px;flex:none}
 #say{font:700 clamp(20px,1.7vw,24px)/1.24 var(--title);text-wrap:pretty}
 #say span{color:#9c8175;transition:color .25s}#say span.on{color:var(--ink)}
-#on{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;margin:0;padding:5px 16px;border-radius:99px;background:rgba(44,27,34,.82);font-size:15px;font-weight:600;color:#fffaf0;opacity:0;transition:opacity .5s;white-space:nowrap}.go #on{opacity:1}
+#on{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;margin:0;padding:5px 16px;border-radius:99px;background:rgba(44,27,34,.82);font-size:15px;font-weight:600;color:#fffaf0;opacity:0;transition:opacity .5s;white-space:nowrap}.go #on,.wait #on{opacity:1}
 
 /* the round pointer that says what a thing is */
 #ring{position:fixed;left:0;top:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}#ring.show{opacity:1}
@@ -121,7 +121,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes open{from{scale:.3;opacity:0}}
 .beckon{position:absolute;scale:1;z-index:5;width:56px;height:56px;margin:-28px 0 0 -28px;opacity:.85}
 .beckon i{width:44px;height:44px;margin:6px;position:relative}.beckon svg{width:24px;height:24px}
-.beckon:not(.ready) i::before{display:none}.beckon.ready{opacity:1}.beckon.ready i{animation:call .9s ease-in-out infinite alternate}
+.beckon:not(.ready) i::before{display:none}.beckon:not(.ready){visibility:hidden}.beckon.ready{opacity:1}.beckon.ready i{animation:call .9s ease-in-out infinite alternate}
 @keyframes call{to{scale:1.18}}
 .beckon b{display:none}.beckon.off b{display:block;position:absolute;inset:0;transform:rotate(var(--turn))}
 .beckon b::after{content:"";position:absolute;right:-9px;top:19px;border:9px solid transparent;border-left:11px solid #fff8ea;border-right:0}
