@@ -99,7 +99,7 @@ function hold() {
   poster.classList.remove('hint'); void poster.offsetWidth; poster.classList.add('hint');
 }
 const hop = d => { if (d > 0 && locked()) return hold(); if (d > 1 && !full) d = 1; const k = Math.min(stops(), Math.max(0, here + d)); if (k !== here || mode === 'away') travel(k); };
-const shut = () => !studio.hidden || $('#begin').disabled;
+const shut = () => !story || !studio.hidden || $('#begin').disabled;
 
 const roll = { t: 0, sum: 0, spent: false, dir: 0, low: 0, top: 0 };     // the wheel turn or trackpad flick that is going on
 track.addEventListener('wheel', e => {

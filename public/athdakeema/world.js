@@ -24,7 +24,7 @@ const FLOWER = `<svg class="flower" viewBox="0 0 30 30" aria-hidden="true">${[0,
    The camera always glides towards the place the scroll points at, unless someone has taken hold of it (free). */
 const cam = { x: W / 2, y: H / 2, s: .3 };
 let free = false, closer = null, gliding = 0, crisp = 0;
-const onCover = () => mode === 'cover';
+const onCover = () => typeof mode === 'undefined' || !story || mode === 'cover';      // also while the page is still loading
 const stops = () => story.scenes.length + 1, seg = () => Math.round(innerHeight * 1.3), pos = () => Math.min(stops(), Math.max(0, track.scrollTop / seg()));
 function room() {                               // the part of the screen that words and buttons leave free
   return { x: 0, y: 62, w: innerWidth, h: innerHeight - 62 - 54 };
@@ -150,11 +150,11 @@ const wholeRect = () => [0, 0, W, H];
 
 /* ---------- posters ---------- */
 function lettering(title, foot) {
-  const px = Math.min(56, 555 / (Math.max(6, title.length) * .45));
+  const px = Math.min(50, 535 / (Math.max(6, title.length) * .57));
   return `<svg class="frame" style="${box(0, 0, W, H)}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
    <path id="arc" d="M300 160Q595 58 890 160" fill="none"/>
-   <text font-family="Abhaya Libre,Georgia,serif" font-weight="800" font-size="${px}" fill="#4a2430" text-anchor="middle"><textPath href="#arc" startOffset="50%">${esc(title)}</textPath></text>
-   <text x="595" y="${H - 49}" font-family="Abhaya Libre,Georgia,serif" font-weight="700" font-size="${Math.min(27, 270 / (Math.max(6, foot.length) * .5))}" fill="#4a2430" text-anchor="middle">${esc(foot)}</text></svg>`;
+   <text font-family="Happy Monkey,Abhaya Libre,sans-serif" font-size="${px}" fill="#4a2430" text-anchor="middle"><textPath href="#arc" startOffset="50%">${esc(title)}</textPath></text>
+   <text x="595" y="${H - 49}" font-family="Happy Monkey,Abhaya Libre,sans-serif" font-size="${Math.min(24, 235 / (Math.max(6, foot.length) * .54))}" fill="#4a2430" text-anchor="middle">${esc(foot)}</text></svg>`;
 }
 const pinAt = (x, y, label, inner, colour, click) => {
   const b = el('button', { className: 'pin', css: `position:absolute;left:${x}px;top:${y}px;--c:${colour}`, ariaLabel: label, onclick: click });

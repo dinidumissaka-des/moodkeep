@@ -27,7 +27,7 @@ const link = blob => { if (!blob || typeof blob === 'string') return blob || nul
 
 function shell(step, ...kids) {
   const steps = el('ol', { className: 'steps' }, ...['Capture', 'Consolidate', 'Communicate'].map((t, i) => el('li', { className: i <= step ? 'on' : '', textContent: t })));
-  studio.replaceChildren(el('div', {}, el('div', { className: 'row', css: 'justify-content:space-between;margin-bottom:16px' }, el('b', { textContent: 'Athdakeema', css: 'font:700 22px var(--title)' }), el('button', { className: 'soft', id: 'leave', textContent: 'Close', onclick: () => { halt(); studio.hidden = true; } })), steps, ...kids));
+  studio.replaceChildren(el('div', {}, el('div', { className: 'row', css: 'justify-content:space-between;margin-bottom:16px' }, el('b', { textContent: 'Athdakeema', css: 'font:400 22px var(--title)' }), el('button', { className: 'soft', id: 'leave', textContent: 'Close', onclick: () => { halt(); studio.hidden = true; } })), steps, ...kids));
   studio.scrollTop = 0;
 }
 const field = (id, label, value, set, extra = {}) => { const i = el(extra.rows ? 'textarea' : 'input', { id, value, ...(extra.rows ? {} : { type: 'text' }), ...extra }); i.oninput = () => { set(i.value); keep(); }; return el('label', {}, label, i); };

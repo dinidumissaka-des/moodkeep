@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Interactive, narrated picture stories from Athdakeema. A tall illustrated poster fills with colour as a voice tells a memory, and each scene can be touched. Three stories to choose from: making string hoppers in a kitchen in Kandy, a Saturday with a toddy tapper in a coconut grove by the sea, and Leelawathi in Kalugala cooking just a pot of rice on a wood fire. People can also record or upload a memory of their own, sort it into seven layers, turn it into a picture story like this one, and share it with everyone who can open the page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Happy+Monkey&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Happy+Monkey&family=Abhaya+Libre&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,25 +16,22 @@
   <div id="world"></div>
   <div id="petals" aria-hidden="true"></div>
 <section id="cover">
-  <div id="shade" aria-hidden="true"><img src="shade-palm.webp" alt=""></div>
   <header class="top">
     <button class="brand" id="brand">Athdakeema <span lang="si">අත්දැකීම</span></button>
     <details id="shelf"><summary>Memories</summary><div><div id="mine"></div><div id="others"></div></div></details>
     <button class="link" id="make">Tell a memory of your own</button>
   </header>
+  <div id="picks" role="group" aria-label="Choose a story"></div>
+  <button id="window" hidden></button>
   <h1 id="coverTitle">Step into a memory</h1>
-  <p id="coverText">Three stories, told aloud. Choose one, listen, and touch the picture as it fills with colour.</p>
-  <div id="line">
-    <svg id="rope" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4C70 26 110 40 170 40H830C890 40 930 26 1000 4"/><path d="M0 4C70 26 110 40 170 40H830C890 40 930 26 1000 4"/></svg>
-    <div id="picks" role="group" aria-label="Choose a story"></div>
-    <button id="window" hidden></button>
-  </div>
+  <p id="coverText">Three stories, told aloud. Choose a picture and listen. Touch it, and it answers.</p>
   <button id="begin" hidden>Begin with sound</button>
   <footer class="foot">
     <p id="credit">Sunday string hoppers is a fictional sample. The other two are real, and the people in them agreed to be named. All voices and pictures are AI-made, not recordings or real likenesses.</p>
     <p id="canShare" hidden>You can share a memory of your own with everyone who can open this page, or keep it to yourself.</p>
   </footer>
 </section>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 20 200"><path pathLength="1" d="M10 2C13 30 7 52 11 80S6 128 10 152 9 180 10 198"/></svg><i></i><b>Athdakeema<span lang="si">අත්දැකීම</span></b></div>
   <div id="grain" aria-hidden="true"></div>
 <header id="bar" hidden>
   <button class="soft" id="home">Close</button>
