@@ -116,7 +116,7 @@ const wholeRect = () => [0, 0, W, H];
     cam.x += (px - cam.x) * f; cam.y += (py - cam.y) * f; cam.s = s; place();
   };
   stage.addEventListener('pointerdown', e => {
-    if (onCover() || e.target.closest('button,.mistc')) return;
+    if (onCover() || e.target.closest('button')) return;
     down.set(e.pointerId, e); stage.setPointerCapture(e.pointerId); stage.classList.add('held'); gap = 0;
     tap = down.size === 1 ? [e.clientX, e.clientY] : null;
   });
@@ -181,7 +181,6 @@ function buildIllustrated(story) {
   });
   p.append(art('told', story.art));
   EXTRAS[story.extras](p);
-  const [mx, my, mw, mh] = story.mist; p.append(el('canvas', { className: 'mistc', width: 280, height: 210, hidden: true, css: box(OX + mx, OY + my, mw, mh) }));
   const f = el('img', { className: 'frame', src: 'frame.webp', alt: '', css: box(0, 0, W, H) });
   p.append(f); p.insertAdjacentHTML('beforeend', lettering(story.title, story.place));
   story.spots ??= story.marks; story.marks = story.spots.map(([x, y]) => [OX + x, OY + y]);

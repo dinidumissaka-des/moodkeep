@@ -63,7 +63,7 @@ function caption(words) {
     const inside = e.pointerType === 'mouse' && e.target.closest?.('#stage') && !e.target.closest('#cover,#bar') && !onCover();
     ring.classList.toggle('show', !!inside); document.body.classList.toggle('ringed', !!inside); if (!inside) return;
     ring.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
-    const t = e.target.closest('.spot,.pin,.mistc'), text = !t ? '' : t.matches('.mistc') ? 'Wipe' : t.getAttribute('aria-label');
+    const t = e.target.closest('.spot,.pin'), text = t ? t.getAttribute('aria-label') : '';
     ring.classList.toggle('over', !!t); ring.classList.toggle('held', !!e.buttons); if (text && name.textContent !== text) name.textContent = text;
     if (t) name.style.marginLeft = Math.max(0, name.offsetWidth / 2 + 10 - e.clientX) - Math.max(0, e.clientX + name.offsetWidth / 2 + 10 - innerWidth) + 'px';
   }, { passive: true });

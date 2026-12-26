@@ -85,7 +85,7 @@ function travel(k) {                                  // go to a stop, starting 
 function arrive(k) {
   const first = mode === 'cover'; if (k && !first) Sound.play('leaf', .35); here = k;
   if (!k) return front();
-  if (first) { enter(); full = k === stops(); seen = new Set(); if (!full) { light([]); cracked(false); mist(true); } }
+  if (first) { enter(); full = k === stops(); seen = new Set(); if (!full) { light([]); cracked(false); } }
   k === stops() ? whole() : tell(k - 1);
 }
 let finger = false;
@@ -114,7 +114,6 @@ function tell(i) {
   const c = story.scenes[i];
   for (let k = 0; k <= i; k++) seen.add(k);
   light(full ? 'all' : [...seen]);
-  if (i) mist(false);
   if (c.act === 'cross') walkTo(0);
   Deep.leaves(i);
   if (c.crackAt) cracked(false); else if (i > 3 || full) cracked(true);
@@ -143,7 +142,7 @@ function touch(i) {
 const ready = () => beckoning?.classList.add('ready');
 function whole() {
   const finished = seen.size === story.scenes.length;
-  tidy(); Deep.leaves(null); $('#whole').hidden = true; mode = 'explore'; full = true; light('all'); cracked(true); mist(false);
+  tidy(); Deep.leaves(null); $('#whole').hidden = true; mode = 'explore'; full = true; light('all'); cracked(true);
   say.setAttribute('aria-live', 'polite'); title(''); Sound.layer('bed', null);
   const words = finished ? story.end || 'All of it, in one picture. Touch any part to go back to it.' : 'Touch any part of the picture to hear it.';
   story.scenes.forEach((c, i) => { const [x, y] = story.marks[i], L = LAYERS[c.layer]; poster.append(pinAt(x, y, c.name || L.name, icon(c.layer), L.colour, () => travel(i + 1))); });
@@ -165,7 +164,7 @@ let picked = SAMPLE;                                  // which illustrated story
 function openStory(s) { picked = s; cover(); if (!calm) world.animate([{ clipPath: `circle(0 at ${W / 2}px ${H / 2}px)` }, { clipPath: `circle(${H * .6}px at ${W / 2}px ${H / 2}px)` }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)' }); }
 const picks = STORIES.map(s => { const b = el('button', { onclick: () => openStory(s) }, el('img', { src: s.thumb, alt: '', width: 40, height: 40 }), s.pick); $('#picks').append(b); return b; });
 function front() {                                    // the cover, whichever memory is on it
-  tidy(); Deep.leaves(null); mode = 'cover'; at = 0; full = true; Sound.hush(); title(''); light('all'); cracked(true); mist(false); glide();
+  tidy(); Deep.leaves(null); mode = 'cover'; at = 0; full = true; Sound.hush(); title(''); light('all'); cracked(true); glide();
 }
 function cover(other, keepWords) {
   if (!other) { const hash = picked === SAMPLE ? '' : picked.id; opening = hash || null; if (location.hash.slice(1) !== hash) location.hash = hash; }
@@ -178,31 +177,6 @@ function cover(other, keepWords) {
 }
 
 /* ---------- touching ---------- */
-let wiped = () => {};
-function mist(on) {
-  const c = $('.mistc', poster); if (!c) return;
-  if (!on) { c.style.opacity = 0; c.style.pointerEvents = 'none'; return; }
-  c.hidden = false; c.style.opacity = 1; c.style.pointerEvents = '';
-  const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 280, 210);
-  for (let i = 0; i < 46; i++) {                // soft banks of cloud, thickest over the lake
-    const x = 25 + (i * 61) % 235, y = 48 + (i * 37) % 115, r = 26 + (i * 13) % 22, d = g.createRadialGradient(x, y, 0, x, y, r);
-    d.addColorStop(0, 'rgba(255,247,232,.6)'); d.addColorStop(1, 'rgba(255,247,232,0)'); g.fillStyle = d; g.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-  const cells = new Set(); let was = null;
-  c.onpointerdown = c.onpointermove = e => {
-    if (e.type === 'pointermove' && e.pointerType !== 'mouse' && !e.buttons) return;
-    const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 280, y = (e.clientY - b.top) / b.height * 210;
-    if (e.type === 'pointerdown' || !was) was = [x, y];
-    g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round';
-    for (const [w, a] of [[52, .3], [32, .7]]) { g.lineWidth = w; g.strokeStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.moveTo(...was); g.lineTo(x, y + .01); g.stroke(); }
-    for (let k = 0; k <= 4; k++) cells.add(Math.floor((was[0] + (x - was[0]) * k / 4) / 35) + ',' + Math.floor((was[1] + (y - was[1]) * k / 4) / 35));
-    was = [x, y];
-    if (cells.size > 15) { mist(false); wiped(); }
-  };
-  c.onpointerleave = () => was = null;
-  c.tabIndex = 0; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mist(false); wiped(); } };
-}
-
 /* Things in the drawing that answer. Each: { x, y, w, h (or none, for a flower), text, clip }. */
 function things(c, list, found) {
   const left = new Set(list);
@@ -221,11 +195,7 @@ function things(c, list, found) {
 function walkTo(p, tilt = 0) { const m = $('.walker', poster); if (m) m.style.transform = `translateX(${p * (WALK.to - WALK.from)}px) rotate(${calm ? 0 : tilt}deg)`; }
 
 const ACTS = {
-  mist(c, done) {
-    const m = $('.mistc', poster);
-    if (m.hidden || m.style.opacity === '0') return done();
-    wiped = () => { if (mode === 'touch') done(); };
-  },
+  look(c, done) { done(); },
   find(c) { things(c, c.pins, (p, left) => { if (!left) ready(); }); },
   choose(c, done) { things(c, c.pins, (p, left, b) => { if (p.right) { done(p.text); b.classList.add('right'); } }); },
 
