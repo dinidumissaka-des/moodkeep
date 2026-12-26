@@ -66,8 +66,8 @@ const cracked = yes => { const w = $('.whole', poster); if (w) w.style.opacity =
 /* ---------- the scroll ---------- */
 let trip = 0, rest = 0, was = 0, here = 0, way = 1, landed = 0;   // the running journey, the pause timer, last position, the stop we are at, direction, when the last journey ended
 function look() {                                     // what the scroll position alone decides
-  const p = pos(), c = $('#cover');
-  const was = dock.hidden; c.style.opacity = Math.max(0, 1 - p * 3.2); c.hidden = p > .32; dock.hidden = $('#bar').hidden = p <= .32;
+  const p = pos();
+  const was = dock.hidden; Front.go(p / .45); dock.hidden = $('#bar').hidden = p <= .45;
   if (was && !dock.hidden && say.firstChild) { tear(); perch(true); }     // a note has no size, and so no place, until it can be seen
 }
 function travel(k) {                                  // go to a stop, starting its part at once so that voice and camera move together
@@ -197,15 +197,14 @@ function tapped(x, y) {
   else { poster.classList.remove('hint'); void poster.offsetWidth; poster.classList.add('hint'); }
 }
 let picked = SAMPLE;                                  // which illustrated story the cover offers
-function openStory(s) { picked = s; cover(); if (!calm) world.animate([{ clipPath: `circle(0 at ${W / 2}px ${H / 2}px)` }, { clipPath: `circle(${H * .6}px at ${W / 2}px ${H / 2}px)` }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)' }); }
-const picks = STORIES.map(s => { const b = el('button', { onclick: () => openStory(s) }, el('img', { src: s.thumb, alt: '', width: 40, height: 40 }), s.pick); $('#picks').append(b); return b; });
+function openStory(s) { picked = s; cover(); track.focus({ preventScroll: true }); }
 function front() {                                    // the cover, whichever memory is on it
   tidy(); Deep.leaves(null); mode = 'cover'; at = 0; full = true; Sound.hush(); title(''); light('all'); cracked(true); glide();
 }
 function cover(other, keepWords) {
   if (!other) { const hash = picked === SAMPLE ? '' : picked.id; opening = hash || null; if (location.hash.slice(1) !== hash) location.hash = hash; }
   const now = other || picked; if (now.art) fetchVoice(now);
-  picks.forEach((b, i) => b.setAttribute('aria-pressed', STORIES[i] === now));
+  Front.show(now);
   if (!keepWords) { for (const [q, t] of [['#coverTitle', now.title], ['#coverText', now.about], ['#credit', now.credit], ['#begin', 'Begin with sound']]) if (t) $(q).textContent = t; $('#begin').disabled = false; }
   halted(); clearTimeout(rest); stop(); show(now); free = false; stage.classList.remove('free'); track.scrollTop = was = here = 0;
   if (story.audio && voice.dataset.src !== story.audio) voice.src = voice.dataset.src = story.audio;
@@ -331,9 +330,10 @@ const ACTS = {
 
 /* ---------- start ---------- */
 for (const s of STORIES) s.scenes.forEach(c => c.words = s.words.filter(w => w[1] >= c.from && w[1] < c.to));
-$('#begin').onclick = begin;
+$('#begin').onclick = $('#window').onclick = () => { if (!$('#begin').disabled) begin(); };
+$('#brand').onclick = () => cover();
 $('#explore').onclick = () => travel(stops());
-$('#home').onclick = () => cover();
+$('#home').onclick = () => { cover(); track.focus({ preventScroll: true }); };      // the button is gone now: keys go to the page
 $('#whole').onclick = () => travel(stops());
 $('#pause').onclick = () => {
   const r = run; if (mode !== 'tell') { free = false; return tell(at); }

@@ -120,6 +120,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 | `acts.js` | The hands-on activities shared by all three stories: carry, pull along a road, hold, knead, sharpen |
 | `fx.js` | `EFFECT`: grains, drops, chips, sparks and flour that jump out of a place |
 | `grain.webp` | The paper texture |
+| `cover.js` | The landing page: a triptych with the chosen story in the round window (`win-*.webp`) and the other two as wings (`side-*.webp`), named by a story's `cut` and coloured by its `tint`. `go(p)` takes you in through the window; the camera already waits at the first scene behind it. A short opening plays once, and any touch ends it |
 | `player.js` | Audio clock, scene flow and the touch activities (`ACTS`). There is no control panel: people touch things in the drawing |
 | `studio.js` | Capture, consolidate, communicate. Memories are saved in the visitor's own browser (IndexedDB) |
 | `share.js` | Sharing a memory with everyone who can open the page, watching shared ones, and taking them back |
@@ -129,6 +130,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 - The narration, music, ambience and artwork are AI-generated placeholders. The string hoppers memory is fictional.
 - The toddy story is a real visit, taken from the researcher's own notes, which say the tapper agreed to be named. No field photos, clips or recordings are included. The Changes layer is empty in the notes on purpose, so the story has no scene for it and says so at the end.
 - The rice story is a real person's account, in their own words. They agreed to be named. The voice, the drawing and the vessels in it are AI-made, not a recording or a likeness.
+- When someone works on a thing in the drawing, only that thing moves. The dough is its own cut-out (`dough.webp`) seen through the gap between the still hands (`dough-gap.webp`).
 - `hang: { br: 'banana' }` hangs a plant (`banana`, `palm` or `paddy`) in a corner (`t`/`b`, `l`/`r`). Only outdoors, and only a plant that grows in that place: never over a kitchen, a pot or a shelf. It is left out when it would cover something to touch.
 - A note must not hide faces or anything people touch. Pins are avoided by themselves; list anything else in a scene's `keep`, as `[x, y, w, h]`.
 - Looped sounds (`music-*.mp3`, `*ambience.mp3`, `sound-fire.mp3`) repeat .2 s of themselves past both ends. A new one needs the same, and its length in `LONG` in `sound.js`.
@@ -140,7 +142,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 - A touch never repeats the voice, and every touch is a step of the story: something a person really does at that point (knead, pour, sharpen, carry, serve). A scene that has no such step is only told (`act: 'look'`) and lets you go on. For the two real stories, use only steps that were told.
 - `carry`, `road`, `hold`, `knead`, `sharpen` and `mend` are in `acts.js`. `carry`, `road` and `hold` read what to move, where and how long from the scene itself; `handsOn()` in `note.js` keeps notes and leaves off those places.
 - A scene lets go only when its activity is done: `ready` adds it to `did`, `locked` checks it, `hold` says what is missing. Going back is always free. Zoom out is offered only once the whole picture has been seen, or in your own memory.
-- The frame shows only on the cover and in the whole picture. In a scene, `limits` in `world.js` keeps the camera inside the art and `sight` fills the screen; what does not fit is reached by moving the pointer to the top or bottom edge (`tilt`), or by keyboard focus. `top` in a story keeps the camera below art that should not be seen.
+- The frame shows only in the whole picture. In a scene, `limits` in `world.js` keeps the camera inside the art and `sight` fills the screen; what does not fit is reached by moving the pointer to the top or bottom edge (`tilt`), or by keyboard focus. `top` in a story keeps the camera below art that should not be seen.
 - Browsers block sound until a click or tap, so someone who only scrolls gets captions and a "Turn sound on" button.
 - To make something in the drawing touchable, add it to a scene's `pins` with its middle (`x`, `y`), size (`w`, `h`) and `text`. `lead` moves the "next" marker when it would cover something.
 - Sharing only works when the page runs as a claude.ai artifact. It needs the `db`, `assets` and `user` capabilities; people can change only their own entries, and the page's owner and editors can remove any. Elsewhere, memories stay in the visitor's browser.

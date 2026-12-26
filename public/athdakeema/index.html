@@ -16,22 +16,24 @@
   <div id="world"></div>
   <div id="petals" aria-hidden="true"></div>
 <section id="cover">
-  <p class="brand">Athdakeema <span lang="si">අත්දැකීම</span></p>
-  <div id="picks" role="group" aria-label="Choose a story"></div>
+  <header class="top">
+    <button class="brand" id="brand">Athdakeema <span lang="si">අත්දැකීම</span></button>
+    <details id="shelf"><summary>Memories</summary><div><div id="mine"></div><div id="others"></div></div></details>
+    <button class="link" id="make">Tell a memory of your own</button>
+  </header>
+  <button id="window"></button>
   <h1 id="coverTitle">Sunday string hoppers</h1>
   <p id="coverText">A memory of an aunt’s kitchen in Kandy, told aloud. Listen, and the picture fills with colour. Touch it, and it answers.</p>
-  <div class="row">
-    <button class="main" id="begin">Begin with sound</button>
-    <button class="soft" id="explore">Look around first</button>
-  </div>
-  <p id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>Or scroll into the picture</p>
-  <button class="link" id="make">Tell a memory of your own</button>
-  <p class="small" id="canShare" hidden>You can share it with everyone who can open this page, or keep it to yourself.</p>
-  <div id="mine"></div>
-  <div id="others"></div>
-  <p class="small" id="credit">A fictional sample. The voice is an AI placeholder and the artwork is AI-generated.</p>
+  <button id="begin">Begin with sound</button>
+  <div id="picks" role="group" aria-label="Other stories"></div>
+  <footer class="foot">
+    <p class="small"><span id="credit">A fictional sample. The voice is an AI placeholder and the artwork is AI-generated.</span> <span id="canShare" hidden>You can share a memory of your own with everyone who can open this page, or keep it to yourself.</span></p>
+    <p id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>Or scroll in</p>
+    <button class="link" id="explore">See the whole picture</button>
+  </footer>
 </section>
   <div id="grain" aria-hidden="true"></div>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 20 200"><path pathLength="1" d="M10 2C13 30 7 52 11 80S6 128 10 152 9 180 10 198"/></svg><i></i><b>Athdakeema<span lang="si">අත්දැකීම</span></b></div>
 <header id="bar" hidden>
   <button class="soft" id="home">Close</button>
   <span></span>
@@ -60,6 +62,7 @@
 <script src="deep.js"></script>
 <script src="note.js"></script>
 <script src="fx.js"></script>
+<script src="cover.js"></script>
 <script src="player.js"></script>
 <script src="rice.js"></script>
 <script src="acts.js"></script>

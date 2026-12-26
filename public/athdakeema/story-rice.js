@@ -1,6 +1,6 @@
 /* Leelawathi's own words, in full. A real person and a real kitchen; the voice and the pictures are AI-made. */
 const RICE = {
-  id: 'rice', pick: 'A pot of rice', thumb: 'pick-rice.webp', title: 'Just a Pot of Rice', place: 'Leelawathi · Kalugala, Sri Lanka', audio: 'rice-voice.mp3', ambience: 'rice-ambience.mp3', music: 'music-rice.mp3',
+  id: 'rice', pick: 'A pot of rice', cut: 'rice', tint: '#8f3b25', title: 'Just a Pot of Rice', place: 'Leelawathi · Kalugala, Sri Lanka', audio: 'rice-voice.mp3', ambience: 'rice-ambience.mp3', music: 'music-rice.mp3',
   about: 'Leelawathi cooks rice almost every day, in a clay pot, on a wood fire. Come into the kitchen. Touch the picture, and it answers.',
   credit: 'A real story, in Leelawathi’s own words. The voice and pictures are AI-made. They are not a recording or a real likeness.',
   end: 'All of it, in one picture. Just a pot of rice. Touch any part to go back to it.',
@@ -9,7 +9,7 @@ const RICE = {
   scenes: [
     { layer: 'place', name: 'Kalugala', from: 0, to: 25.39, hang: { bl: 'paddy' }, cam: [420, 40, 540, 390], show: [310, -60, 780, 620], act: 'look', keep: [[540, 90, 300, 260]], },
     { layer: 'adapt', name: 'From the mill', from: 25.51, to: 36.93, cam: [0, 150, 650, 460], show: [-130, 70, 690, 620], act: 'road', keep: [[170, 240, 200, 180]],
-      road: { name: 'Pull the sack along the road', area: [0, 130, 720, 520], out: [[112, 330, .95], [160, 235, .8], [270, 190, .65], [350, 232, .5], [430, 222, .34], [410, 202, .2]], home: [[410, 202, .2], [430, 222, .34], [398, 246, .46], [418, 292, .62], [548, 336, .8], [530, 376, .9], [618, 425, 1], [500, 480, 1.05], [452, 545, 1.05]] },
+      road: { name: 'Pull the sack along the road', area: [0, 130, 720, 520], out: [[112, 330, .95], [160, 235, .8], [270, 190, .65], [350, 232, .5], [430, 222, .34], [410, 202, .2]], home: [[410, 202, .2], [430, 222, .34], [398, 246, .46], [418, 292, .62], [548, 336, .8], [530, 376, .9], [594, 425, 1], [500, 480, 1.05], [452, 545, 1.05]] },
       ask: 'Take the paddy to the mill. Hold the sack, and pull it along the road.', back: 'It is rice now. Bring it home to the kulla.', done: 'It is home.' },
     { layer: 'tech', name: 'The kulla', from: 37.07, to: 65.59, cam: [20, 235, 520, 480], show: [-90, 170, 750, 700], act: 'swirl', keep: [[170, 240, 200, 180], [180, 535, 350, 155]], near: [130, 440, 420, 300],
       ask: 'Your turn. Move the kulla from side to side until a stone shows.',

@@ -26,13 +26,8 @@ const cam = { x: W / 2, y: H / 2, s: .3 };
 let free = false, closer = null, gliding = 0, crisp = 0;
 const onCover = () => mode === 'cover';
 const stops = () => story.scenes.length + 1, seg = () => Math.round(innerHeight * 1.3), pos = () => Math.min(stops(), Math.max(0, track.scrollTop / seg()));
-function room(cover = onCover()) {              // the part of the screen that words and buttons leave free
-  const w = innerWidth, h = innerHeight;
-  if (cover) {
-    if (w <= 800) { const top = h - Math.min(h * (h > 800 ? .62 : .76), $('#cover').scrollHeight || h * .55); return { x: 8, y: 8, w: w - 16, h: top - 16 }; }
-    return { x: w * .47, y: 14, w: w * .5, h: h - 28 };
-  }
-  return { x: 0, y: 62, w, h: h - 62 - 54 };
+function room() {                               // the part of the screen that words and buttons leave free
+  return { x: 0, y: 62, w: innerWidth, h: innerHeight - 62 - 54 };
 }
 const goal = (rect, r) => ({ x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2, s: Math.min(r.w / rect[2], r.h / rect[3]) });
 function held(c, r) {                           // never show empty ground if the picture can cover it
@@ -59,12 +54,13 @@ function roomy(c) {
 }
 /* what the camera sees at one stop: the point of the picture in the middle of the screen, and the scale */
 function sight(k) {
-  const r = room(k === 0), all = k === 0 || k === stops();
-  if (!all) {
+  if (!k) { const c = sight(1); return { ...c, s: c.s * 1.14 }; }       // behind the cover: the first scene, a little closer
+  const r = room();
+  if (k < stops()) {
     const f = k - 1 === at && closer || story.rects[k - 1], s = Math.max(fill(), goal(f, r).s), more = Math.max(0, f[3] - r.h / s) / 2;
     return roomy({ s, x: f[0] + f[2] / 2 + (innerWidth / 2 - r.x - r.w / 2) / s, y: f[1] + f[3] / 2 + more * (k - 1 === at ? tilt : -1) + (innerHeight / 2 - r.y - r.h / 2) / s });
   }
-  let c = goal(wholeRect(), r); if (k) c = held(c, r);
+  const c = held(goal(wholeRect(), r), r);
   return { s: c.s, x: c.x + (innerWidth / 2 - r.x - r.w / 2) / c.s, y: c.y + (innerHeight / 2 - r.y - r.h / 2) / c.s, mx: 16 / c.s, my: 12 / c.s };
 }
 function wanted() { const c = course(); return calm ? c : { s: c.s, x: c.x + pan.x * c.mx, y: c.y + pan.y * c.my }; }
@@ -131,7 +127,7 @@ const wholeRect = () => [0, 0, W, H];
   const down = new Map(); let gap = 0, tap = null;
   const take = () => { free = true; stage.classList.add('free'); cancelAnimationFrame(gliding); gliding = 0; world.classList.remove('moving'); };
   const zoom = (k, x, y) => {
-    take(); const least = goal(wholeRect(), room(false)).s, [px, py] = toArt(x, y), s = Math.min(4, Math.max(least * .9, cam.s * k)), f = 1 - cam.s / s;
+    take(); const least = goal(wholeRect(), room()).s, [px, py] = toArt(x, y), s = Math.min(4, Math.max(least * .9, cam.s * k)), f = 1 - cam.s / s;
     cam.x += (px - cam.x) * f; cam.y += (py - cam.y) * f; cam.s = s; place();
   };
   stage.addEventListener('pointerdown', e => {

@@ -21,7 +21,7 @@ const ICONS = {
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
 const SAMPLE = {
-  id: 'sample', pick: 'String hoppers', thumb: 'pick-hoppers.webp', title: 'Sunday string hoppers', place: 'Kandy, late 1990s', audio: 'narration.mp3', ambience: 'ambience.mp3', music: 'music-hoppers.mp3',
+  id: 'sample', pick: 'String hoppers', cut: 'hoppers', tint: '#1f5a55', title: 'Sunday string hoppers', place: 'Kandy, late 1990s', audio: 'narration.mp3', ambience: 'ambience.mp3', music: 'music-hoppers.mp3',
   about: 'A memory of an aunt’s kitchen in Kandy, told aloud. Listen, and the picture fills with colour. Touch it, and it answers.',
   credit: 'A fictional sample. The voice is an AI placeholder and the artwork is AI-generated.',
   art: 'art.webp', untold: 'art-untold.jpg', extras: 'kitchen',
@@ -59,7 +59,7 @@ const SAMPLE = {
 
 /* A real visit, told from the researcher's own notes. The seventh layer, Changes, is empty in those notes on purpose, so it has no scene. */
 const TODDY = {
-  id: 'toddy', pick: 'Toddy tapping', thumb: 'pick-toddy.webp', title: 'A Saturday with a toddy tapper', place: 'Moratuwa, Sri Lanka', audio: 'toddy-voice.mp3', ambience: 'toddy-ambience.mp3', music: 'music-toddy.mp3',
+  id: 'toddy', pick: 'Toddy tapping', cut: 'toddy', tint: '#2c5f7a', title: 'A Saturday with a toddy tapper', place: 'Moratuwa, Sri Lanka', audio: 'toddy-voice.mp3', ambience: 'toddy-ambience.mp3', music: 'music-toddy.mp3',
   about: 'A morning in a coconut grove by the sea. Listen, and the picture fills with colour. Touch it, and it answers.',
   credit: 'A real visit, from the researcher’s notes. The tapper agreed to be named. The voice and pictures are AI-made, not real likenesses.',
   end: 'All of it, in one picture. What has changed over the years is still missing. That is for Nimal uncle to tell, in his own words.',

@@ -86,10 +86,11 @@ Object.assign(ACTS, {
 
   /* the dough under your hands: back and forth, not too hard */
   knead(c, done) {
-    const X = 372, Y = 568, w = 260, h = 176, mask = 'radial-gradient(closest-side,#000 70%,transparent)';
-    const lump = el('div', { className: 'work', css: box(OX + X - w / 2, OY + Y - h / 2, w, h) + `background:url(${story.art}) ${-(X - w / 2)}px ${-(Y - h / 2)}px/960px 1920px;-webkit-mask-image:${mask};mask-image:${mask};transform-origin:50% 72%;transition:transform .12s` });
+    const X = 372, Y = 568;                         // the hands stay as they are drawn. Only the dough moves, seen through the gap between them
+    const gap = 'url(dough-gap.webp) 0 0/100% 100%', dough = el('div', { css: 'width:100%;height:100%;background:url(dough.webp) 0 0/100% 100%;transform-origin:52% 74%;transition:transform .16s ease-out' });
+    const lump = el('div', { className: 'work', css: box(OX + 280, OY + 490, 210, 175) + `-webkit-mask:${gap};mask:${gap}` }, dough);
     let far = 0, was = null, over = false, told = 0; const press = sometimes('leaf', .35, 620);
-    const lie = (dx = 0, k = 0) => { lump.style.transform = `translate(${dx}px,${k * 5}px) scale(${1 + k * .035},${1 - k * .06})`; };
+    const lie = (dx = 0, k = 0) => { dough.style.transform = `skewX(${-dx * .42}deg) scale(${1 + k * .03},${1 + k * (.045 + Math.abs(dx) * .0035)})`; };      // squeezed from the sides, it swells up and leans
     const push = (d, dx, dt) => {
       if (over) return; lie(Math.max(-9, Math.min(9, dx * .1)), 1); press();
       if (d / dt > 1.9) { if (performance.now() - told > 2400) { told = performance.now(); speak(c.hurry); } return; }

@@ -61,6 +61,6 @@ const Deep = (() => {
   stage.addEventListener('focusin', e => { const b = e.target, r = story?.rects[at]; if (!r || !b.matches('.poster .spot,.poster .pin') || !b.matches(':focus-visible')) return; aim.x = 0; aim.y = Math.max(-1, Math.min(1, (parseFloat(b.style.top) + (parseFloat(b.style.height) || 0) / 2 - r[1]) / r[3] * 2 - 1)); aim.t = Infinity; });
   stage.addEventListener('focusout', () => { if (aim.t === Infinity) aim.t = performance.now(); });
   addEventListener('resize', () => { const h = hung; if (h) { hung = ''; leaves(at); } });
-  requestAnimationFrame(step);
+  addEventListener('DOMContentLoaded', () => requestAnimationFrame(step));      // once every script is there
   return { leaves };
 })();
