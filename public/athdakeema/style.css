@@ -92,6 +92,7 @@ button:disabled{opacity:.45;cursor:default}
 #cover #begin:hover{background:#4a2430;padding-inline:42px}#cover #begin:focus-visible{box-shadow:inset 0 0 0 3px #e6a83f}
 .alone{--w:min((100dvh - 316px)*1.1,88vw)!important}
 .top{position:absolute;inset:8px 24px auto;display:flex;align-items:center;gap:22px;z-index:2}
+#cover:not(.alone) .brand{display:none}.top{justify-content:flex-end}   /* the title says the name; on a memory of one's own it is the way back */
 #cover .brand{margin-right:auto;padding:0;background:none;color:inherit;font:400 20px var(--title)}.brand span{margin-left:6px;opacity:.8}
 #cover .link{font-weight:400;font-size:15px;color:inherit}
 #shelf{position:relative;font-size:15px}#shelf:not(:has(#mine>*,#others>*)){display:none}
