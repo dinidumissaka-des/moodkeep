@@ -117,6 +117,9 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 | `sound.js` | Background layers that loop without a gap (`air`, `music`, and a `bed` for scenes with a fire), quieter under the voice, and the short sounds of things you touch |
 | `note.js` | The words, one short sentence at a time on a torn paper note. `perch` finds it a free place on the screen. Also the round pointer for a mouse |
 | `rice.js` | The hands-on activities of the rice story, added to `ACTS` |
+| `acts.js` | The hands-on activities shared by all three stories: carry, pull along a road, hold, knead, sharpen |
+| `fx.js` | `EFFECT`: grains, drops, chips, sparks and flour that jump out of a place |
+| `grain.webp` | The paper texture |
 | `player.js` | Audio clock, scene flow and the touch activities (`ACTS`). There is no control panel: people touch things in the drawing |
 | `studio.js` | Capture, consolidate, communicate. Memories are saved in the visitor's own browser (IndexedDB) |
 | `share.js` | Sharing a memory with everyone who can open the page, watching shared ones, and taking them back |
@@ -131,6 +134,9 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 - A pin's `sound` names a `sound-*.mp3` file, or one of the synthesised `NOISES` in `player.js`.
 - Scrolling is the journey: stop 0 is the cover, then one stop per scene, then the whole picture. `arrive` in `player.js` starts each stop; `seg` in `world.js` sets how far apart they are.
 - One scroll, swipe or key press moves exactly one stop (`hop` and `roll` in `player.js`): momentum and extra wheel ticks are swallowed, a finger can drag at most to the next stop, and Home and End go to the ends.
+- `grain.webp` is the paper: one seamless sheet with its light and dark kept as transparency, laid over everything but the notes and buttons. `paper()` in `world.js` moves it with the picture without changing its size.
+- A touch never repeats the voice, and every touch is a step of the story: something a person really does at that point (knead, pour, sharpen, carry, serve). A scene that has no such step is only told (`act: 'look'`) and lets you go on. For the two real stories, use only steps that were told.
+- `carry`, `road`, `hold`, `knead`, `sharpen` and `mend` are in `acts.js`. `carry`, `road` and `hold` read what to move, where and how long from the scene itself; `handsOn()` in `note.js` keeps notes and leaves off those places.
 - A scene lets go only when its activity is done: `ready` adds it to `did`, `locked` checks it, `hold` says what is missing. Going back is always free. Zoom out is offered only once the whole picture has been seen, or in your own memory.
 - The frame shows only on the cover and in the whole picture. In a scene, `limits` in `world.js` keeps the camera inside the art and `sight` fills the screen; what does not fit is reached by moving the pointer to the top or bottom edge (`tilt`), or by keyboard focus. `top` in a story keeps the camera below art that should not be seen.
 - Browsers block sound until a click or tap, so someone who only scrolls gets captions and a "Turn sound on" button.

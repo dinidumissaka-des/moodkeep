@@ -32,7 +32,7 @@ Object.assign(ACTS, {
       const was = way; way += Math.min(40, Math.abs(d)); swish(); draw();
       if (was < 620 && way >= 620) {
         speak(c.found); b.classList.add('seen');
-        const s = spotAt(OX + sx, OY + sy, 40, 34, 'The tiny stone', () => { out = true; s.remove(); b.remove(); draw(); noise('tick'); if (!muted) play(...c.clip, () => {}, () => {}); done(); });
+        const s = spotAt(OX + sx, OY + sy, 40, 34, 'The tiny stone', () => { out = true; s.remove(); b.remove(); draw(); noise('tick'); done(); });
         poster.append(s);
       }
     };
@@ -134,7 +134,7 @@ Object.assign(ACTS, {
     const spoon = spotAt(OX + 275, OY + 1178, 180, 158, 'Lift a little rice with the spoon', () => {
       if (over) return; poster.querySelectorAll('.close').forEach(e => e.remove());
       poster.append(el('img', { className: 'close', src: `spoon-${k + 1}.webp`, alt: '', css: box(OX + 175, OY + 1072, 200, 200) })); Sound.play('spoon', .8);
-      if (k === 2) { over = true; spoon.classList.add('right'); pot.remove(); if (!muted) play(...c.clip, () => {}, () => {}); done(c.looks[k]); } else speak(c.looks[k]);
+      if (k === 2) { over = true; spoon.classList.add('right'); pot.remove(); done(c.looks[k]); } else speak(c.looks[k]);
     });
     const pot = spotAt(OX + 238, OY + 1290, 400, 96, 'Let the pot cook a little longer', () => {
       poster.querySelectorAll('.close').forEach(e => e.remove()); Sound.play('bubble', .8);

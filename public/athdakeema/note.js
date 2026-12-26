@@ -10,6 +10,9 @@ function tear() {                                     // a new torn edge for eve
 }
 /* Every place on the screen gets a price: covering faces and things to touch is dear, and so is being far from the scene.
    A new sentence likes a new place. An answer to a touch likes to stay where the last note was. */
+/* where something will happen in a scene, besides its buttons */
+const around = (list, a, b) => list.map(([x, y]) => [x - a, y - b, a * 2, b * 2]);
+const handsOn = c => [...(c?.carry ? [...around(c.carry.to, ...c.carry.r), ...around([c.carry.from], 80, 40)] : []), ...(c?.hold ? [c.hold.area] : []), ...(c?.road ? around([...c.road.out, ...c.road.home], 34, 34) : [])];
 function perch(stay) {
   if (!say.firstChild || !poster) return;
   const w = slip.offsetWidth, h = slip.offsetHeight, c = mode === 'tell' || mode === 'touch' ? story.scenes[at] : null, v = sight(here);
@@ -18,6 +21,7 @@ function perch(stay) {
   for (const b of poster.querySelectorAll('.quote')) shut.push([flat(b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight), 6]);
   for (const b of poster.querySelectorAll('.pin')) { const [x, y] = flat(parseFloat(b.style.left), parseFloat(b.style.top), 0, 0); shut.push([[x - 24, y - 24, x + 24, y + 24], 20]); }
   if (mode !== 'touch') for (const p of c?.pins || []) shut.push([p.w ? flat(OX + p.x - p.w / 2, OY + p.y - p.h / 2, p.w, p.h) : flat(OX + p.x - 40, OY + p.y - 40, 80, 80), 4]);
+  for (const [x, y, a, b] of handsOn(c)) shut.push([flat(OX + x, OY + y, a, b), 9]);
   for (const [x, y, a, b] of c?.keep || []) shut.push([flat(OX + x, OY + y, a, b), 7]);
   if (beckoning) { const r = room(), x = Math.min(innerWidth - 46, Math.max(46, innerWidth / 2 + (toward[0] - v.x) * v.s)), y = Math.min(r.y + r.h - 26, Math.max(r.y + 40, innerHeight / 2 + (toward[1] - v.y) * v.s)); shut.push([[x - 34, y - 34, x + 34, y + 34], 25]); }
   const f = c ? (closer || story.rects[at]) : wholeRect(), [fx0, fy0, fx1, fy1] = flat(...f), cx = (fx0 + fx1) / 2, cy = (fy0 + fy1) / 2, far = Math.hypot(innerWidth, innerHeight);

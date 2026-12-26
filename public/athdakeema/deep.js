@@ -12,6 +12,7 @@ const Deep = (() => {
     if (i === null || calm) return;
     const c = story.scenes[i], v = sight(i + 1), w = innerWidth, h = innerHeight, set = PLANTS[story.extras] || ['jasmine', 'palm'], size = Math.min(w > 800 ? w * .3 : w * .5, h * .5);
     const flat = (x, y, a, b) => [w / 2 + (x - v.x) * v.s, h / 2 + (y - v.y) * v.s, a * v.s, b * v.s], shut = [];
+    for (const [x, y, w, h] of handsOn(c)) shut.push(flat(OX + x, OY + y, w, h));
     for (const p of c.pins || []) shut.push(flat(OX + p.x - (p.w || 60) / 2, OY + p.y - (p.h || 60) / 2, p.w || 60, p.h || 60));
     for (const k of [c.near, ...(c.keep || [])]) if (k) shut.push(flat(OX + k[0], OY + k[1], k[2], k[3]));
     const [mx, my] = story.marks[i]; shut.push(flat(mx - 60, my - 60, 120, 120));

@@ -53,7 +53,7 @@ function noise(kind) {
 
 /* ---------- moving through the story: the picture is the only control ---------- */
 const bar = (id, text) => { const b = $('#' + id); b.hidden = !text; if (text) b.textContent = text; };
-const HANDS = { kitchen: ['press'], grove: ['rope'], hearth: ['swish', 'wash', 'pour', 'wood', 'bubble', 'spoon'] };      // sounds that belong to an activity
+const HANDS = { kitchen: ['press', 'paper', 'swish', 'spoon'], grove: ['rope', 'pour', 'bubble'], hearth: ['swish', 'clay', 'wash', 'pour', 'wood', 'bubble', 'spoon'] };      // sounds that belong to an activity
 function enter() {
   if (story.audio && voice.dataset.src !== story.audio) { voice.src = voice.dataset.src = story.audio; }
   Sound.layer('air', story.ambience || SAMPLE.ambience); Sound.layer('music', story.music);
@@ -166,14 +166,14 @@ function tell(i) {
 function touch(i) {
   tidy(); mode = 'touch'; at = i;
   const c = story.scenes[i], next = story.scenes[i + 1];
-  if (c.crackAt) cracked(true);
+  if (c.crackAt) cracked(true); if (c.whole) cracked(false);
   say.setAttribute('aria-live', 'polite'); bar('pause', 'Hear again');
   Sound.layer('bed', c.bed); title(c.name || LAYERS[c.layer].name, c.layer); Sound.play('paper', .3);
   beckon(next ? { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : story.marks[i + 1], label: `Go on to ${next.name || LAYERS[next.layer].name}`, inner: icon(next.layer), colour: LAYERS[next.layer].colour, go: () => travel(i + 2) }
     : { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : [W / 2, 0], label: 'See the whole picture', inner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', colour: '#a94a31', go: () => travel(stops()) });
   closer = c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : null; say.replaceChildren(); if (did.has(i)) ready();
-  ACTS[c.act](c, text => { speak(text ?? c.done); ready(); });
-  if (!say.firstChild) speak(c.ask); glide();
+  ACTS[c.act](c, text => { if (text ?? c.done) speak(text ?? c.done); else say.replaceChildren(); ready(); });
+  if (!say.firstChild && c.ask && !(c.act === 'look')) speak(c.ask); glide();
 }
 const ready = () => { did.add(at); beckoning?.classList.add('ready'); dock.classList.remove('wait'); $('#on').textContent = 'Scroll to go on'; dock.classList.add('go'); };
 function whole() {
@@ -218,9 +218,7 @@ function things(c, list, found) {
   const left = new Set(list);
   list.forEach(p => {
     const go = () => {
-      b.classList.add('seen'); left.delete(p); speak(p.text); sfx(p.sound || 'leaf', .7);
-      if (p.fizz) { noise('fizz'); poster.classList.add('fizzing'); setTimeout(() => poster.classList.remove('fizzing'), 3200); }
-      if (p.clip && !muted) play(p.clip[0], p.clip[1], () => {}, () => {});
+      b.classList.add('seen'); left.delete(p); if (p.text) speak(p.text); if (p.does) EFFECT(p.does); sfx(p.sound || 'leaf', .7);
       found(p, left.size, b);
     };
     const b = p.w ? spotAt(OX + p.x, OY + p.y, p.w, p.h, p.name, go) : pinAt(OX + p.x, OY + p.y, p.name || 'A jasmine flower', FLOWER, LAYERS[c.layer].colour, go);
@@ -232,7 +230,6 @@ function walkTo(p, tilt = 0) { const m = $('.walker', poster); if (m) m.style.tr
 
 const ACTS = {
   look(c, done) { done(); },
-  find(c) { things(c, c.pins, (p, left) => { if (!left) ready(); }); },
   choose(c, done) { things(c, c.pins, (p, left, b) => { if (p.right) { done(p.text); b.classList.add('right'); } }); },
 
   /* four baskets, each put on the fire at a different time */
@@ -327,7 +324,7 @@ const ACTS = {
   photo(c, done) {
     const [x, y] = story.marks[c.i]; let close = false;
     if (!c.photo) return done();
-    const b = spotAt(x, y, 390, 450, 'Look closer at the photo', () => { close = !close; b.classList.add('seen'); closer = close ? [x - 215, y - 245, 430, 490] : null; glide(); done(c.text); });
+    const b = spotAt(x, y, 390, 450, 'Look closer at the photo', () => { close = !close; b.classList.add('seen'); closer = close ? [x - 215, y - 245, 430, 490] : null; glide(); done(); });
     poster.append(b);
   },
 };

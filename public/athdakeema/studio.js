@@ -190,7 +190,7 @@ function toStory(m) {
     const list = x.text.split(/\s+/), from = m.audio ? x.at : t, to = m.audio ? Math.max(from + .5, m.moments[i + 1]?.at ?? m.length) : from + list.length / 2.4 + 1.2; t = to;
     const total = list.reduce((n, w) => n + w.length + 2, 0), span = (to - from) * .94; let run = 0;
     const timed = list.map(w => { const a = from + span * run / total; run += w.length + 2; return [w, a, from + span * run / total]; });
-    return { layer: x.layer, text: x.text, photo: link(x.photo), from, to, words: timed, act: 'photo', ask: x.photo ? 'Touch the photo to look closer.' : LAYERS[x.layer].name, done: LAYERS[x.layer].name };
+    return { layer: x.layer, text: x.text, photo: link(x.photo), from, to, words: timed, act: 'photo', ask: x.photo ? 'Touch the photo to look closer.' : '' };
   });
   return { id: m.id, title: m.title, place: m.place || '', audio: link(m.audio), scenes };
 }
