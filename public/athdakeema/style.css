@@ -97,6 +97,7 @@ button:disabled{opacity:.45;cursor:default}
 #shelf{position:relative;font-size:15px}#shelf:not(:has(#mine>*,#others>*)){display:none}
 #shelf summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:4px}#shelf summary::-webkit-details-marker{display:none}
 #shelf>div{position:absolute;right:0;top:46px;width:min(400px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:14px;background:var(--cream);border:1.5px solid #4a2430}
+#make,.foot{display:none!important}                    /* taken off the landing page by its owner */
 .foot{position:absolute;inset:auto 24px 9px;text-align:center;font-size:12.5px;line-height:1.35}
 #mine,#others{display:grid;gap:8px;font-size:16px}#mine:not(:empty)+#others:not(:empty){margin-top:12px}#mine:empty,#others:empty{display:none}
 #mine div,#others div{display:flex;gap:8px}#mine .soft:first-child,#others .soft:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
