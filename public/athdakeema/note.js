@@ -1,4 +1,5 @@
 /* The words: one short sentence at a time, on a torn piece of paper that finds a free place on the picture. */
+document.fonts?.load('17px "Happy Monkey"').catch(() => {});      // ready before the first note, so that no note changes size
 const say = $('#say'), slip = $('#slip'), part = $('#part');
 const spotOn = { x: 0, y: 0, set: false };
 function tear() {                                     // a new torn edge for every note
