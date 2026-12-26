@@ -1,8 +1,6 @@
 /* Leelawathi's own words, in full. A real person and a real kitchen; the voice and the pictures are AI-made. */
 const RICE = {
-  id: 'rice', pick: 'A pot of rice', cut: 'rice', tint: '#8f3b25', title: 'Just a Pot of Rice', place: 'Leelawathi · Kalugala, Sri Lanka', audio: 'rice-voice.mp3', ambience: 'rice-ambience.mp3', music: 'music-rice.mp3',
-  about: 'Leelawathi cooks rice almost every day, in a clay pot, on a wood fire. Come into the kitchen. Touch the picture, and it answers.',
-  credit: 'A real story, in Leelawathi’s own words. The voice and pictures are AI-made. They are not a recording or a real likeness.',
+  id: 'rice', pick: 'A pot of rice', cut: 'rice', where: 'Kalugala', long: '4 minutes', tint: '#8f3b25', title: 'Just a Pot of Rice', place: 'Leelawathi · Kalugala, Sri Lanka', audio: 'rice-voice.mp3', ambience: 'rice-ambience.mp3', music: 'music-rice.mp3',
   end: 'All of it, in one picture. Just a pot of rice. Touch any part to go back to it.',
   art: 'rice.webp', untold: 'rice-untold.jpg', extras: 'hearth',
   marks: [[720, 250], [62, 385], [345, 625], [800, 500], [690, 615], [765, 1290], [242, 950], [690, 1050], [275, 1170], [915, 960], [522, 1260], [450, 1680]],

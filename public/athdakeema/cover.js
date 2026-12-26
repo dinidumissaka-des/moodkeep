@@ -1,56 +1,68 @@
-/* The landing page: a triptych. The chosen story is in the round window, the other two are the wings beside it. */
+/* The landing page: the stories are printed on three handloom cloths, all the same size, hanging on one rope.
+   Touching a cloth goes straight into its story. A memory somebody made or shared hangs there alone, with its own title and button. */
 const Front = (() => {
-  const box = $('#cover'), win = $('#window'), name = $('#coverTitle'), ns = 'http://www.w3.org/2000/svg';
-  const pic = (href, w, h) => `<image href="${esc(href)}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
-  const flower = (x, y) => `<g transform="translate(${x - 11} ${y - 11}) scale(.74)">${FLOWER.replace(/<\/?svg[^>]*>/g, '')}</g>`;
-  win.innerHTML = `<svg viewBox="0 0 480 440" aria-hidden="true"><defs>
-    <clipPath id="round"><path d="M118.3 412A214 214 0 1 1 361.7 412Z"/></clipPath>
-    <pattern id="rays" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="13" height="13" class="a"/><rect width="6" height="13" class="b"/></pattern>
-    <pattern id="yars" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="13" height="13" class="a"/><rect width="6" height="13" class="b"/></pattern></defs>
-    <path class="rim" d="M6 66H474V424H6Z"/><path class="rule" fill="url(#rays)" d="M14 74H240V416H14Z"/><path class="rule" fill="url(#yars)" d="M240 74H466V416H240Z"/>
-    <path class="rim" d="M106 424A230 230 0 1 1 374 424Z"/><path class="sky" d="M118.3 412A214 214 0 1 1 361.7 412Z"/>
-    <g clip-path="url(#round)" class="view"></g><path class="line" d="M118.3 412A214 214 0 1 1 361.7 412Z"/>
-    ${[[30, 90], [450, 90], [30, 400], [450, 400]].map(p => flower(...p)).join('')}</svg>`;
-  const view = $('.view', win);
+  const box = $('#cover'), row = $('#picks'), one = $('#window');
+  const WORDS = { title: $('#coverTitle').textContent, text: $('#coverText').textContent, credit: $('#credit').textContent };
+  const EDGE = 'M12 18C60 22 110 14 150 18S240 22 288 18C291 120 285 230 290 330S287 410 290 438C250 446 210 432 150 439S50 446 10 437C13 400 9 330 11 250S8 110 12 18Z';
+  const bare = FLOWER.replace(/<\/?svg[^>]*>/g, '');
+  let made = 0;
+  function cloth(src) {                                // one length of cloth: hem, picture, woven border, fringe, two pegs
+    const id = 'cloth' + made++, band = (y, h, c) => `<rect x="0" y="${y}" width="300" height="${h}" fill="${c}"/>`;
+    const fringe = Array.from({ length: 41 }, (_, i) => { const x = 11 + i * 6.95, y = 438 + Math.sin(i * .42) * 2.4; return `M${x.toFixed(1)} ${y.toFixed(1)}q${i % 2 ? 1.6 : -1.6} 11 ${i % 3 - 1} ${21 + i * 7 % 5}`; }).join('');
+    const weave = Array.from({ length: 15 }, (_, i) => `M${i * 20 + 2} 420l8 -7 8 7 -8 7z`).join('');
+    return `<svg viewBox="0 0 300 470" aria-hidden="true"><defs><clipPath id="${id}"><path d="${EDGE}"/></clipPath>
+      <linearGradient id="${id}f">${[[0, .2], [.07, 0], [.2, .1], [.29, 0], [.46, .07], [.55, 0], [.71, .11], [.8, 0], [.94, .05], [1, .22]].map(([o, a]) => `<stop offset="${o}" stop-color="#3a1f1a" stop-opacity="${a}"/>`).join('')}</linearGradient></defs>
+      <path class="cast" d="${EDGE}"/><path class="fringe" d="${fringe}"/>
+      <g clip-path="url(#${id})"><rect width="300" height="470" fill="#fbf0dd"/>
+        ${src ? `<image href="${esc(src)}" x="6" y="46" width="288" height="357" preserveAspectRatio="xMidYMid slice"/>` : `<rect class="dye" x="0" y="46" width="300" height="357"/><g transform="translate(82 158) scale(4.5)">${bare}</g>`}
+        <g class="dye">${`<rect y="10" width="300" height="24"/><rect y="404" width="300" height="60"/>`}</g>
+        ${band(36, 3, '#e0a437') + band(41, 5, '#c9603f') + band(398, 6, '#c9603f') + band(406, 2.5, '#e0a437') + band(431, 2.5, '#e0a437')}<path d="${weave}" fill="#fbf0dd"/>
+        <rect width="300" height="470" fill="url(#${id}f)"/></g>
+      <path d="${EDGE}" fill="none" stroke="#4a2430" stroke-width="1.3"/>
+      ${[44, 256].map(x => `<path d="M${x - 6} -4h12l-1.5 36h-9z" fill="#c58b52" stroke="#4a2430" stroke-width="1.3"/><path d="M${x - 6} 9h12M${x} 12v19" stroke="#4a2430" stroke-width="1.3"/>`).join('')}</svg>`;
+  }
+  const hang = src => { const h = el('span', { className: 'hang' }); h.innerHTML = cloth(src); return h; };
 
-  const wings = STORIES.map((s, i) => {
-    const b = el('button', { className: 'wing', onclick: () => openStory(s) }); b.setAttribute('aria-label', `${s.pick}: ${s.title}`);
-    b.innerHTML = `<svg viewBox="0 0 190 360" aria-hidden="true"><defs><clipPath id="wing${i}"><path d="M16 344V130C16 66 66 34 174 20V344Z"/></clipPath></defs>
-      <path class="rim" d="M4 36L186 5V356H4Z"/><path class="corner" d="M10 41L70 31C36 48 14 78 10 116Z"/>
-      <g clip-path="url(#wing${i})"><g class="turn">${pic(`side-${s.cut}.webp`, 206, 360)}</g></g><path class="line" d="M16 344V130C16 66 66 34 174 20V344Z"/>${flower(26, 52)}</svg>`;
-    b.append(el('span', { textContent: s.pick })); $('#picks').append(b); return b;
+  const cloths = STORIES.map((s, i) => {
+    const b = el('button', { className: 'cloth', css: `--c:${s.tint};--i:${i}`, onclick: () => choose(s, b) }, hang(`cloth-${s.cut}.webp`), el('span', { className: 'about' }, el('b', { textContent: s.title }), el('span', { textContent: `${s.where}, ${s.long}` })));
+    b.addEventListener('pointerenter', () => ready(s), { once: true }); b.addEventListener('focus', () => ready(s), { once: true });
+    row.append(b); return b;
   });
-
-  let shown = null;
-  function show(now) {                                 // put a story, or somebody's own memory, in the window
-    const own = !STORIES.includes(now), sides = STORIES.filter(s => s !== now).slice(0, 2);
-    wings.forEach((b, i) => { const k = sides.indexOf(STORIES[i]); b.hidden = k < 0; b.classList.toggle('r', k === 1); });
-    box.style.setProperty('--c', now.tint || '#8a3f4d'); win.setAttribute('aria-label', `Begin: ${now.title}`);
-    const src = own ? now.scenes.find(c => c.photo)?.photo || '' : `win-${now.cut}.webp`; if (src === shown) return; shown = src;
-    const g = document.createElementNS(ns, 'g'), old = [...view.children]; g.innerHTML = src ? pic(src, 480, 480) : `<g transform="translate(120 110) scale(8)">${FLOWER.replace(/<\/?svg[^>]*>/g, '')}</g>`; view.append(g);
-    if (calm || !old.length) return old.forEach(o => o.remove());
-    g.animate([{ opacity: 0, transform: 'scale(1.16)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)' }).finished.finally(() => old.forEach(o => o.remove()));
+  /* the large drawing is fetched as soon as someone looks interested, so that it is there when the cloth opens */
+  const drawings = new Map();
+  const ready = s => { if (!drawings.has(s)) { const i = new Image(); i.src = s.art; drawings.set(s, i); } return drawings.get(s); };
+  async function choose(s, b) {
+    if (b.classList.contains('wait')) return; const i = ready(s);
+    if (!i.complete) { b.classList.add('wait'); await Promise.race([i.decode().catch(() => {}), new Promise(r => setTimeout(r, 6000))]); b.classList.remove('wait'); if (mode !== 'cover' || !studio.hidden) return; }
+    openStory(s); begin();
   }
-  const mid = { x: 0, y: 0, r: 1 };                    // the round window: its middle and how wide it is
-  function fit() {                                     // the title is as wide as the triptych, on one line
-    const phone = innerWidth <= 800; name.style.fontSize = ''; name.style.whiteSpace = phone ? '' : 'nowrap';
-    if (!phone) { name.style.fontSize = '100px'; const wide = win.offsetWidth * 1.8; name.style.fontSize = Math.min(100 * wide / name.offsetWidth, innerHeight * .125, 128) + 'px'; }
-    mid.x = win.offsetLeft + win.offsetWidth / 2; mid.y = win.offsetTop + win.offsetHeight * .52; mid.r = win.offsetWidth * .435;
-    box.style.transformOrigin = `${mid.x}px ${mid.y}px`;
-  }
-  new MutationObserver(fit).observe(name, { childList: true }); addEventListener('resize', fit); document.fonts?.ready.then(fit);
+  addEventListener('load', () => { if (!navigator.connection?.saveData) setTimeout(() => ready(picked), 1200); });
 
-  function go(p) {                                     // p: how far we scrolled into the story, 0 to 1. The scene opens inside the window, and the window grows until we are through it
+  let now = null;
+  function show(s) {                                   // the three, or one memory by itself
+    now = s; const alone = !STORIES.includes(s); box.classList.toggle('alone', alone);
+    row.hidden = alone; one.hidden = $('#begin').hidden = !alone;
+    cloths.forEach((b, i) => b.classList.toggle('on', STORIES[i] === s));
+    if (alone) { one.replaceChildren(hang(s.scenes.find(c => c.photo)?.photo)); one.setAttribute('aria-label', `Begin: ${s.title}`); }
+  }
+  function words() {
+    const alone = box.classList.contains('alone');
+    $('#coverTitle').textContent = alone ? now.title : WORDS.title; $('#coverText').textContent = alone ? '' : WORDS.text; $('#credit').textContent = alone ? '' : WORDS.credit; $('#begin').textContent = 'Begin with sound';
+  }
+
+  const mid = { x: 0, y: 0, r: 1 };                    // the cloth we go in through: its middle, and half its width
+  function go(p) {                                     // p: how far we scrolled into the story, 0 to 1. The scene opens in the cloth, and grows until we are in it
     box.hidden = p >= 1; if (box.hidden) return;
     if (calm) { box.style.opacity = 1 - p; return; }
+    if (!p || !box.style.scale || box.style.scale === '1') {
+      box.style.scale = 1; const r = ($('.on image', row) || $('svg', one) || box).getBoundingClientRect();
+      const at = row.hidden ? $('svg', one)?.getBoundingClientRect() || r : r; if (at.width) { mid.x = at.x + at.width / 2; mid.y = at.y + at.height * .5; mid.r = at.width * .47; }
+      box.style.transformOrigin = `${mid.x}px ${mid.y}px`;
+    }
     const far = Math.hypot(Math.max(mid.x, innerWidth - mid.x), Math.max(mid.y, innerHeight - mid.y)) / mid.r * 1.08, hole = mid.r * Math.min(1, Math.max(0, p - .06) / .5);
-    box.style.scale = far ** (p * p * (3 - 2 * p)); box.style.overflow = p ? 'hidden' : '';
-    box.style.maskImage = box.style.webkitMaskImage = hole ? `radial-gradient(circle at ${mid.x}px ${mid.y}px,transparent ${hole * .9}px,#000 ${hole}px)` : '';
+    box.style.scale = far ** (p * p * (3 - 2 * p));
+    box.style.maskImage = box.style.webkitMaskImage = hole ? `radial-gradient(circle at ${mid.x}px ${mid.y}px,transparent ${hole * .82}px,#000 ${hole}px)` : '';
   }
-  box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || calm) return; box.style.setProperty('--px', e.clientX / innerWidth * 2 - 1); box.style.setProperty('--py', e.clientY / innerHeight * 2 - 1); }, { passive: true });
-
-  /* the opening: a thread is drawn, a circle of paper opens with the name on it, and grows into the page */
-  const intro = $('#intro'), over = () => intro.remove();
-  if (calm) over(); else { intro.addEventListener('animationend', e => { if (e.target === intro) over(); }); for (const n of ['pointerdown', 'wheel', 'keydown']) addEventListener(n, over, { once: true, passive: true }); }
-  return { show, go, fit };
+  if (!calm) { box.classList.add('fresh'); setTimeout(() => box.classList.remove('fresh'), 2600); }     // the first time, the rope is drawn and the cloths unroll
+  return { show, words, go };
 })();

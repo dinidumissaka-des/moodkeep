@@ -205,7 +205,7 @@ function cover(other, keepWords) {
   if (!other) { const hash = picked === SAMPLE ? '' : picked.id; opening = hash || null; if (location.hash.slice(1) !== hash) location.hash = hash; }
   const now = other || picked; if (now.art) fetchVoice(now);
   Front.show(now);
-  if (!keepWords) { for (const [q, t] of [['#coverTitle', now.title], ['#coverText', now.about], ['#credit', now.credit], ['#begin', 'Begin with sound']]) if (t) $(q).textContent = t; $('#begin').disabled = false; }
+  if (!keepWords) { Front.words(); $('#begin').disabled = false; }
   halted(); clearTimeout(rest); stop(); show(now); free = false; stage.classList.remove('free'); track.scrollTop = was = here = 0;
   if (story.audio && voice.dataset.src !== story.audio) voice.src = voice.dataset.src = story.audio;
   front(); look(); listOwn(); glide(true);
@@ -332,7 +332,6 @@ const ACTS = {
 for (const s of STORIES) s.scenes.forEach(c => c.words = s.words.filter(w => w[1] >= c.from && w[1] < c.to));
 $('#begin').onclick = $('#window').onclick = () => { if (!$('#begin').disabled) begin(); };
 $('#brand').onclick = () => cover();
-$('#explore').onclick = () => travel(stops());
 $('#home').onclick = () => { cover(); track.focus({ preventScroll: true }); };      // the button is gone now: keys go to the page
 $('#whole').onclick = () => travel(stops());
 $('#pause').onclick = () => {

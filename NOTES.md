@@ -120,7 +120,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 | `acts.js` | The hands-on activities shared by all three stories: carry, pull along a road, hold, knead, sharpen |
 | `fx.js` | `EFFECT`: grains, drops, chips, sparks and flour that jump out of a place |
 | `grain.webp` | The paper texture |
-| `cover.js` | The landing page: a triptych with the chosen story in the round window (`win-*.webp`) and the other two as wings (`side-*.webp`), named by a story's `cut` and coloured by its `tint`. `go(p)` takes you in through the window; the camera already waits at the first scene behind it. A short opening plays once, and any touch ends it |
+| `cover.js` | The landing page: the stories printed on three equal handloom cloths on one rope (`cloth-*.webp`, a story's `cut`, `tint`, `where` and `long`). Touching a cloth goes straight into its story; `go(p)` opens the scene inside that cloth. A memory somebody made hangs there alone (`alone`), with its title and a button. The rope and cloths unroll once |
 | `player.js` | Audio clock, scene flow and the touch activities (`ACTS`). There is no control panel: people touch things in the drawing |
 | `studio.js` | Capture, consolidate, communicate. Memories are saved in the visitor's own browser (IndexedDB) |
 | `share.js` | Sharing a memory with everyone who can open the page, watching shared ones, and taking them back |
