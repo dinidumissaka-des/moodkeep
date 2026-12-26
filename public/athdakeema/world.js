@@ -39,18 +39,37 @@ function held(c, r) {                           // never show empty ground if th
   const s = c.s, half = innerWidth / 2 / s, up = (r.y + r.h / 2) / s, down = r.h / 2 / s;
   return { s, x: size * s > innerWidth ? Math.min(size - half, Math.max(half, c.x)) : size / 2, y: H * s > r.y + r.h ? Math.min(H - down, Math.max(up, c.y)) : H / 2 };
 }
+/* Inside a scene the drawing always fills the screen, so its frame is never cut in half. A little is kept back at the edges for the depth to use. */
+let tilt = 0;                                   // -1 to 1: where we look in a scene that is taller than the screen
+const ground = () => story.art ? [OX, OY, 960, 1920] : [20, 20, W - 40, H - 40];
+const limits = () => { const t = story.top || 16; return story.art ? [OX + 14, OY + t, 932, 1920 - t - 14] : [44, 44, W - 88, H - 88]; };
+const fill = () => { const [, , w, h] = limits(); return Math.max(innerWidth / w, innerHeight / h); };
+function inside(c) {
+  const [x, y, w, h] = limits(), a = innerWidth / 2 / c.s, b = innerHeight / 2 / c.s, mid = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
+  return { s: c.s, x: mid(c.x, x + a, x + w - a), y: mid(c.y, y + b, y + h - b) };
+}
 /* what the camera sees at one stop: the point of the picture in the middle of the screen, and the scale */
 function sight(k) {
   const r = room(k === 0), all = k === 0 || k === stops();
-  let c = goal(all ? wholeRect() : k - 1 === at && closer || story.rects[k - 1], r); if (k) c = held(c, r);
+  if (!all) {
+    const f = k - 1 === at && closer || story.rects[k - 1], s = Math.max(fill(), goal(f, r).s), more = Math.max(0, f[3] - r.h / s) / 2;
+    return inside({ s, x: f[0] + f[2] / 2 + (innerWidth / 2 - r.x - r.w / 2) / s, y: f[1] + f[3] / 2 + more * (k - 1 === at ? tilt : -1) + (innerHeight / 2 - r.y - r.h / 2) / s });
+  }
+  let c = goal(wholeRect(), r); if (k) c = held(c, r);
   return { s: c.s, x: c.x + (innerWidth / 2 - r.x - r.w / 2) / c.s, y: c.y + (innerHeight / 2 - r.y - r.h / 2) / c.s };
 }
 function wanted() {
   const p = pos(), k = Math.min(stops() - 1, Math.floor(p)), t = p - k, a = sight(k); if (!t) return a;
   const b = sight(k + 1), e = t * t * (3 - 2 * t), dip = 1 - .14 * Math.sin(Math.PI * e) * (k ? Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 500) : 0);
-  return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s * (b.s / a.s) ** e * dip };
+  const c = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s * (b.s / a.s) ** e * dip };
+  return k && k + 1 < stops() ? inside({ ...c, s: Math.max(c.s, fill()) }) : c;
 }
 function place() {
+  if (free) Object.assign(cam, cam.s >= fill() ? inside(cam) : { x: Math.min(W, Math.max(0, cam.x)), y: Math.min(H, Math.max(0, cam.y)) });
+  if (poster) {                                 // the frame is a window: it opens past us as we go in, and is gone once the drawing fills the screen
+    const [x, y, w, h] = ground(), l = innerWidth / 2 + (x - cam.x) * cam.s, t = innerHeight / 2 + (y - cam.y) * cam.s;
+    const rim = Math.min(1, Math.max(0, l, t, innerWidth - l - w * cam.s, innerHeight - t - h * cam.s) / (60 * cam.s)); poster.style.setProperty('--rim', rim.toFixed(3));
+  }
   world.style.transform = `translate(${innerWidth / 2 - cam.x * cam.s}px,${innerHeight / 2 - cam.y * cam.s}px) scale(${cam.s})`;
   world.style.setProperty('--pin', 1 / cam.s); steer();
 }
@@ -68,7 +87,7 @@ function glide(now) {                           // now: go there without travell
     if (near) { Object.assign(cam, w); gliding = 0; world.classList.remove('moving'); } else gliding = requestAnimationFrame(step);
     place();
   };
-  gliding = requestAnimationFrame(step);
+  gliding = requestAnimationFrame(step); Deep.after();
 }
 const lay = () => { track.style.setProperty('--long', stops() * seg() + 'px'); };
 stage.addEventListener('scroll', () => { stage.scrollTop = stage.scrollLeft = 0; });   // focus must never shift the picture
@@ -204,11 +223,11 @@ function show(next) {
   story = next; story.scenes.forEach((c, i) => c.i = i);
   poster = story.art ? buildIllustrated(story) : buildOwn(story);
   world.style.cssText = `width:${W}px;height:${H}px`;
-  world.replaceChildren(poster); lay();
+  world.replaceChildren(poster); lay(); Deep.show(story);
 }
 /* how much of the picture has colour: 'all', or a list of scene numbers */
 function light(which) {
-  const on = i => which === 'all' || which.includes(i);
+  const on = i => which === 'all' || which.includes(i); Deep.light(which);
   poster.querySelectorAll('.part').forEach((e, i) => e.classList.toggle('on', on(i)));
   poster.querySelectorAll('.arch').forEach((e, i) => e.classList.toggle('on', on(i)));
   poster.querySelectorAll('.quote').forEach((e, i) => e.classList.toggle('on', on(i)));

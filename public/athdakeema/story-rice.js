@@ -4,7 +4,7 @@ const RICE = {
   about: 'Leelawathi cooks rice almost every day, in a clay pot, on a wood fire. Come into the kitchen. Touch the picture, and it answers.',
   credit: 'A real story, in Leelawathi’s own words. The voice and pictures are AI-made. They are not a recording or a real likeness.',
   end: 'All of it, in one picture. Just a pot of rice. Touch any part to go back to it.',
-  art: 'rice.webp', untold: 'rice-untold.jpg', mist: [400, 40, 560, 400], extras: 'hearth',
+  art: 'rice.webp', untold: 'rice-untold.jpg', map: 'rice-map.webp', mist: [400, 40, 560, 400], extras: 'hearth',
   marks: [[720, 250], [62, 385], [345, 625], [800, 500], [690, 615], [765, 1290], [242, 950], [690, 1050], [275, 1170], [915, 960], [522, 1260], [450, 1680]],
   scenes: [
     { layer: 'place', name: 'Kalugala', from: 0, to: 25.65, cam: [420, 40, 540, 390], show: [310, -60, 780, 620], act: 'mist', keep: [[540, 90, 300, 260]],
@@ -55,7 +55,7 @@ const RICE = {
         { x: 350, y: 612, w: 370, h: 165, name: 'The kulla', sound: 'swish', text: 'The kulla. For finding the tiny stone that is hiding among the grains.' },
         { x: 739, y: 580, w: 420, h: 260, name: 'The old washing vessels', sound: 'wash', text: 'The old washing vessels. Look at those little grooves inside.' },
         { x: 723, y: 878, w: 260, h: 205, name: 'The clay pot', sound: 'clay', text: 'The clay pot. My husband doesn’t really like rice cooked in the other ones.' },
-        { x: 918, y: 978, w: 96, h: 190, name: 'The firewood', sound: 'wood', text: 'The firewood. Move it around a little, and watch how it burns.' },
+        { x: 690, y: 1052, w: 250, h: 124, name: 'The firewood', sound: 'wood', text: 'The firewood. Move it around a little, and watch how it burns.' },
         { x: 275, y: 1180, w: 180, h: 150, name: 'The coconut-shell spoon', sound: 'spoon', text: 'The coconut-shell spoon. For lifting a little rice, to check it.' } ] },
     { layer: 'adapt', name: 'What changed', from: 213.26, to: 223.15, cam: [450, 1130, 510, 235], show: [360, 1050, 720, 400], act: 'find', lead: [500, 1105],
       ask: 'What changed, and what stayed? Touch the things on the shelf.',

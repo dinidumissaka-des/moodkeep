@@ -15,6 +15,7 @@ function perch(stay) {
   const w = slip.offsetWidth, h = slip.offsetHeight, c = mode === 'tell' || mode === 'touch' ? story.scenes[at] : null, v = sight(here);
   const flat = (x, y, a, b) => { const l = innerWidth / 2 + (x - v.x) * v.s, t = innerHeight / 2 + (y - v.y) * v.s; return [l, t, l + a * v.s, t + b * v.s]; }, shut = [];
   for (const b of poster.querySelectorAll('.spot,.close')) shut.push([flat(b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight), 9]);
+  for (const b of poster.querySelectorAll('.quote')) shut.push([flat(b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight), 6]);
   for (const b of poster.querySelectorAll('.pin')) { const [x, y] = flat(parseFloat(b.style.left), parseFloat(b.style.top), 0, 0); shut.push([[x - 24, y - 24, x + 24, y + 24], 20]); }
   if (mode !== 'touch') for (const p of c?.pins || []) shut.push([p.w ? flat(OX + p.x - p.w / 2, OY + p.y - p.h / 2, p.w, p.h) : flat(OX + p.x - 40, OY + p.y - 40, 80, 80), 4]);
   for (const [x, y, a, b] of c?.keep || []) shut.push([flat(OX + x, OY + y, a, b), 7]);

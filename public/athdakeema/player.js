@@ -103,7 +103,7 @@ function drift() {                                   // let go between two stops
 track.addEventListener('scroll', () => {
   const y = track.scrollTop; if (trip || Math.abs(y - was) < 1) return;
   way = y > was ? 1 : -1; was = y; free = false; stage.classList.remove('free');
-  if (mode !== 'cover' && mode !== 'away' && Math.abs(pos() - here) > .45) { tidy(); mode = 'away'; say.replaceChildren(); }
+  if (mode !== 'cover' && mode !== 'away' && Math.abs(pos() - here) > .45) { tidy(); mode = 'away'; say.replaceChildren(); Deep.leaves(null); }
   look(); glide(); wait();
 }, { passive: true });
 addEventListener('resize', () => { lay(); halted(); track.scrollTop = was = here * seg(); look(); glide(true); });
@@ -116,6 +116,7 @@ function tell(i) {
   light(full ? 'all' : [...seen]);
   if (i) mist(false);
   if (c.act === 'cross') walkTo(0);
+  Deep.leaves(i);
   if (c.crackAt) cracked(false); else if (i > 3 || full) cracked(true);
   Sound.layer('bed', c.bed); title(c.name || LAYERS[c.layer].name, c.layer);
   let snapped = false;
@@ -142,7 +143,7 @@ function touch(i) {
 const ready = () => beckoning?.classList.add('ready');
 function whole() {
   const finished = seen.size === story.scenes.length;
-  tidy(); $('#whole').hidden = true; mode = 'explore'; full = true; light('all'); cracked(true); mist(false);
+  tidy(); Deep.leaves(null); $('#whole').hidden = true; mode = 'explore'; full = true; light('all'); cracked(true); mist(false);
   say.setAttribute('aria-live', 'polite'); title(''); Sound.layer('bed', null);
   const words = finished ? story.end || 'All of it, in one picture. Touch any part to go back to it.' : 'Touch any part of the picture to hear it.';
   story.scenes.forEach((c, i) => { const [x, y] = story.marks[i], L = LAYERS[c.layer]; poster.append(pinAt(x, y, c.name || L.name, icon(c.layer), L.colour, () => travel(i + 1))); });
@@ -164,7 +165,7 @@ let picked = SAMPLE;                                  // which illustrated story
 function openStory(s) { picked = s; cover(); if (!calm) world.animate([{ clipPath: `circle(0 at ${W / 2}px ${H / 2}px)` }, { clipPath: `circle(${H * .6}px at ${W / 2}px ${H / 2}px)` }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)' }); }
 const picks = STORIES.map(s => { const b = el('button', { onclick: () => openStory(s) }, el('img', { src: s.thumb, alt: '', width: 40, height: 40 }), s.pick); $('#picks').append(b); return b; });
 function front() {                                    // the cover, whichever memory is on it
-  tidy(); mode = 'cover'; at = 0; full = true; Sound.hush(); title(''); light('all'); cracked(true); mist(false); glide();
+  tidy(); Deep.leaves(null); mode = 'cover'; at = 0; full = true; Sound.hush(); title(''); light('all'); cracked(true); mist(false); glide();
 }
 function cover(other, keepWords) {
   if (!other) { const hash = picked === SAMPLE ? '' : picked.id; opening = hash || null; if (location.hash.slice(1) !== hash) location.hash = hash; }
@@ -270,7 +271,7 @@ const ACTS = {
 
   /* the husks on the trunk, from the ground up: each one shows the next */
   climb(c, done) {
-    const step = k => things(c, [c.pins[k]], p => { if (c.pins[k + 1]) step(k + 1); else done(p.text); });
+    const step = k => { closer = [OX + 10, OY + Math.min(640, Math.max(416, c.pins[k].y - 230)), 330, 370]; glide(); things(c, [c.pins[k]], p => { if (c.pins[k + 1]) step(k + 1); else done(p.text); }); };
     step(0);
   },
 
@@ -285,7 +286,7 @@ const ACTS = {
       if (hold && !tired) { p = Math.min(1, p + dt / 3.6); swing += dt / 1.7; } else swing = Math.max(0, swing - dt / .9);
       if (swing >= 1 && !tired && p < 1) { tired = true; speak('The ropes are swinging. Let go, and let them settle.'); }
       if (tired && !hold && swing < .3) { tired = false; speak('Steady. Now go on.'); }
-      walkTo(p, Math.sin(now / 130) * swing * 7); b.style.translate = p * (WALK.to - WALK.from) + 'px 0';
+      walkTo(p, Math.sin(now / 130) * swing * 7); b.style.setProperty('--go', p * (WALK.to - WALK.from) + 'px');
       if (p >= 1) { there = true; hold = false; walkTo(1); b.classList.add('right'); return done(); }
       if (hold || swing > 0) requestAnimationFrame(frame); else walkTo(p);
     };

@@ -24,7 +24,7 @@ const SAMPLE = {
   id: 'sample', pick: 'String hoppers', thumb: 'pick-hoppers.webp', title: 'Sunday string hoppers', place: 'Kandy, late 1990s', audio: 'narration.mp3', ambience: 'ambience.mp3', music: 'music-hoppers.mp3',
   about: 'A memory of an aunt’s kitchen in Kandy, told aloud. Listen, and the picture fills with colour. Touch it, and it answers.',
   credit: 'A fictional sample. The voice is an AI placeholder and the artwork is AI-generated.',
-  art: 'art.webp', untold: 'art-untold.jpg', mist: [400, 0, 560, 420], extras: 'kitchen',
+  art: 'art.webp', untold: 'art-untold.jpg', map: 'art-map.webp', mist: [400, 0, 560, 420], extras: 'kitchen',
   marks: [[760, 160], [330, 250], [765, 660], [775, 960], [280, 1010], [580, 1230], [480, 1690]],
   scenes: [
     { layer: 'place', from: 0, to: 11.2, cam: [425, 40, 535, 330], show: [330, -40, 720, 500], act: 'mist', keep: [[560, 100, 200, 170]],
@@ -77,7 +77,7 @@ const TODDY = {
   about: 'A morning in a coconut grove by the sea. Listen, and the picture fills with colour. Touch it, and it answers.',
   credit: 'A real visit, from the researcher’s notes. The tapper agreed to be named. The voice and pictures are AI-made, not real likenesses.',
   end: 'All of it, in one picture. What has changed over the years is still missing. That is for Nimal uncle to tell, in his own words.',
-  art: 'toddy.webp', untold: 'toddy-untold.jpg', mist: [430, 445, 530, 508], extras: 'grove',
+  art: 'toddy.webp', untold: 'toddy-untold.jpg', map: 'toddy-map.webp', top: 86, mist: [430, 445, 530, 508], extras: 'grove',
   marks: [[694, 488], [385, 1130], [185, 540], [560, 306], [200, 186], [730, 1269], [490, 1575]],
   scenes: [
     { layer: 'place', from: 0, to: 14.3, cam: [430, 449, 530, 498], show: [330, 349, 780, 671], act: 'mist', lead: [500, 904], keep: [[770, 690, 180, 240]],

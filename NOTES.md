@@ -113,6 +113,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 | `story.js` | The seven layers, and the illustrated stories (`SAMPLE`, `TODDY`, listed in `STORIES`): scene times, camera positions, hotspots, copy and word timings |
 | `story-rice.js` | The third story, `RICE`: Leelawathi's text in full, in twelve scenes |
 | `world.js` | Poster building and the camera, which follows the scroll position (mouse drag, pinch and ctrl + wheel take hold of it). `buildIllustrated` uses a story's own illustration, with its moving parts in `EXTRAS`; `buildOwn` lays out a contributed memory |
+| `deep.js` | The layers. A WebGL2 canvas under the poster draws the art with parallax from the story's `map` image (red: how near, green: moves in the wind, blue: flows). Pointer moves slide the layers, push leaves aside, ripple water and lift the thing under the pointer. `#near` holds the blurred leaf cut-outs (`leaf-*.webp`) in the free corners. Things on the picture slide with their own depth (`--d`, `--vx`, `--vy`). Falls back to the flat picture without WebGL2, on slow machines and with reduced motion. |
 | `sound.js` | Background layers that loop without a gap (`air`, `music`, and a `bed` for scenes with a fire), quieter under the voice, and the short sounds of things you touch |
 | `note.js` | The words, one short sentence at a time on a torn paper note. `perch` finds it a free place on the screen. Also the round pointer for a mouse |
 | `rice.js` | The hands-on activities of the rice story, added to `ACTS` |
@@ -129,6 +130,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 - Looped sounds (`music-*.mp3`, `*ambience.mp3`, `sound-fire.mp3`) repeat .2 s of themselves past both ends. A new one needs the same, and its length in `LONG` in `sound.js`.
 - A pin's `sound` names a `sound-*.mp3` file, or one of the synthesised `NOISES` in `player.js`.
 - Scrolling is the journey: stop 0 is the cover, then one stop per scene, then the whole picture. `arrive` in `player.js` starts each stop; `seg` in `world.js` sets how far apart they are.
+- The frame shows only on the cover and in the whole picture. In a scene, `limits` in `world.js` keeps the camera inside the art and `sight` fills the screen; what does not fit is reached by moving the pointer to the top or bottom edge (`tilt`), or by keyboard focus. `top` in a story keeps the camera below art that should not be seen.
 - Browsers block sound until a click or tap, so someone who only scrolls gets captions and a "Turn sound on" button.
 - To make something in the drawing touchable, add it to a scene's `pins` with its middle (`x`, `y`), size (`w`, `h`) and `text`. `lead` moves the "next" marker when it would cover something.
 - Sharing only works when the page runs as a claude.ai artifact. It needs the `db`, `assets` and `user` capabilities; people can change only their own entries, and the page's owner and editors can remove any. Elsewhere, memories stay in the visitor's browser.
