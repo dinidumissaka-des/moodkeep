@@ -7,7 +7,7 @@ const RICE = {
   art: 'rice.webp', untold: 'rice-untold.jpg', extras: 'hearth',
   marks: [[720, 250], [62, 385], [345, 625], [800, 500], [690, 615], [765, 1290], [242, 950], [690, 1050], [275, 1170], [915, 960], [522, 1260], [450, 1680]],
   scenes: [
-    { layer: 'place', name: 'Kalugala', from: 0, to: 25.39, cam: [420, 40, 540, 390], show: [310, -60, 780, 620], act: 'look', keep: [[540, 90, 300, 260]], },
+    { layer: 'place', name: 'Kalugala', from: 0, to: 25.39, hang: { bl: 'paddy' }, cam: [420, 40, 540, 390], show: [310, -60, 780, 620], act: 'look', keep: [[540, 90, 300, 260]], },
     { layer: 'adapt', name: 'From the mill', from: 25.51, to: 36.93, cam: [0, 150, 650, 460], show: [-130, 70, 690, 620], act: 'road', keep: [[170, 240, 200, 180]],
       road: { name: 'Pull the sack along the road', area: [0, 130, 720, 520], out: [[112, 330, .95], [160, 235, .8], [270, 190, .65], [350, 232, .5], [430, 222, .34], [410, 202, .2]], home: [[410, 202, .2], [430, 222, .34], [398, 246, .46], [418, 292, .62], [548, 336, .8], [530, 376, .9], [618, 425, 1], [500, 480, 1.05], [452, 545, 1.05]] },
       ask: 'Take the paddy to the mill. Hold the sack, and pull it along the road.', back: 'It is rice now. Bring it home to the kulla.', done: 'It is home.' },

@@ -113,7 +113,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 | `story.js` | The seven layers, and the illustrated stories (`SAMPLE`, `TODDY`, listed in `STORIES`): scene times, camera positions, hotspots, copy and word timings |
 | `story-rice.js` | The third story, `RICE`: Leelawathi's text in full, in twelve scenes |
 | `world.js` | Poster building and the camera, which follows the scroll position (mouse drag, pinch and ctrl + wheel take hold of it). `buildIllustrated` uses a story's own illustration, with its moving parts in `EXTRAS`; `buildOwn` lays out a contributed memory |
-| `deep.js` | Looking around: the camera pans towards the pointer (`pan` and `roomy` in `world.js`), and blurred leaf cut-outs (`leaf-*.webp`) in the free corners go faster than the drawing. The drawing itself is one solid picture and is never bent. Off with reduced motion. |
+| `deep.js` | Looking around: the camera pans towards the pointer (`pan` and `roomy` in `world.js`), and leaf cut-outs (`leaf-*.webp`) in the corners a scene names in `hang` go faster than the drawing. The drawing itself is one solid picture and is never bent. Off with reduced motion. |
 | `sound.js` | Background layers that loop without a gap (`air`, `music`, and a `bed` for scenes with a fire), quieter under the voice, and the short sounds of things you touch |
 | `note.js` | The words, one short sentence at a time on a torn paper note. `perch` finds it a free place on the screen. Also the round pointer for a mouse |
 | `rice.js` | The hands-on activities of the rice story, added to `ACTS` |
@@ -129,6 +129,7 @@ A standalone page with no build step, served at `/athdakeema/index.html`. Three 
 - The narration, music, ambience and artwork are AI-generated placeholders. The string hoppers memory is fictional.
 - The toddy story is a real visit, taken from the researcher's own notes, which say the tapper agreed to be named. No field photos, clips or recordings are included. The Changes layer is empty in the notes on purpose, so the story has no scene for it and says so at the end.
 - The rice story is a real person's account, in their own words. They agreed to be named. The voice, the drawing and the vessels in it are AI-made, not a recording or a likeness.
+- `hang: { br: 'banana' }` hangs a plant (`banana`, `palm` or `paddy`) in a corner (`t`/`b`, `l`/`r`). Only outdoors, and only a plant that grows in that place: never over a kitchen, a pot or a shelf. It is left out when it would cover something to touch.
 - A note must not hide faces or anything people touch. Pins are avoided by themselves; list anything else in a scene's `keep`, as `[x, y, w, h]`.
 - Looped sounds (`music-*.mp3`, `*ambience.mp3`, `sound-fire.mp3`) repeat .2 s of themselves past both ends. A new one needs the same, and its length in `LONG` in `sound.js`.
 - A pin's `sound` names a `sound-*.mp3` file, or one of the synthesised `NOISES` in `player.js`.
