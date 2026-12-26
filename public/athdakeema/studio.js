@@ -35,7 +35,7 @@ const note = t => { $('#note').textContent = t; };
 function pick(label, accept, got, cls = 'soft file') { const i = el('input', { type: 'file', accept, ariaLabel: label }); i.onchange = () => i.files[0] && got(i.files[0]); return el('label', { className: cls }, label, i); }
 
 async function openStudio() {
-  stop(); voice.pause(); hum.pause(); studio.hidden = false;
+  stop(); voice.pause(); Sound.hush(); studio.hidden = false;
   if (mode !== 'cover' || opening) cover();
   const old = await store('get', 'draft').catch(() => null); if (old) draft = old;
   capture();

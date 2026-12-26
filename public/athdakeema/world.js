@@ -29,10 +29,10 @@ const stops = () => story.scenes.length + 1, seg = () => Math.round(innerHeight 
 function room(cover = onCover()) {              // the part of the screen that words and buttons leave free
   const w = innerWidth, h = innerHeight;
   if (cover) {
-    if (w <= 800) { const top = h - Math.min(h * .62, $('#cover').scrollHeight || h * .55); return { x: 8, y: 8, w: w - 16, h: top - 16 }; }
+    if (w <= 800) { const top = h - Math.min(h * (h > 800 ? .62 : .76), $('#cover').scrollHeight || h * .55); return { x: 8, y: 8, w: w - 16, h: top - 16 }; }
     return { x: w * .47, y: 14, w: w * .5, h: h - 28 };
   }
-  return { x: 0, y: 62, w, h: h - 62 - (w <= 800 ? 158 : 136) };
+  return { x: 0, y: 62, w, h: h - 62 - 54 };
 }
 const goal = (rect, r) => ({ x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2, s: Math.min(r.w / rect[2], r.h / rect[3]) });
 function held(c, r) {                           // never show empty ground if the picture can cover it
@@ -120,7 +120,7 @@ function lettering(title, foot) {
   return `<svg class="frame" style="${box(0, 0, W, H)}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
    <path id="arc" d="M300 160Q595 58 890 160" fill="none"/>
    <text font-family="Abhaya Libre,Georgia,serif" font-weight="800" font-size="${px}" fill="#4a2430" text-anchor="middle"><textPath href="#arc" startOffset="50%">${esc(title)}</textPath></text>
-   <text x="595" y="${H - 49}" font-family="Abhaya Libre,Georgia,serif" font-weight="700" font-size="${Math.min(27, 290 / (Math.max(6, foot.length) * .45))}" fill="#4a2430" text-anchor="middle">${esc(foot)}</text></svg>`;
+   <text x="595" y="${H - 49}" font-family="Abhaya Libre,Georgia,serif" font-weight="700" font-size="${Math.min(27, 270 / (Math.max(6, foot.length) * .5))}" fill="#4a2430" text-anchor="middle">${esc(foot)}</text></svg>`;
 }
 const pinAt = (x, y, label, inner, colour, click) => {
   const b = el('button', { className: 'pin', css: `position:absolute;left:${x}px;top:${y}px;--c:${colour}`, ariaLabel: label, onclick: click });
@@ -141,6 +141,10 @@ const EXTRAS = {
     for (let i = 0; i < 3; i++) p.append(el('i', { className: 'drop', css: `left:${OX + 299}px;top:${OY + 280}px;animation-delay:${-i * .6}s` }));
     for (let i = 0; i < 9; i++) p.append(el('i', { className: 'fizz', css: `left:${OX + 640 + (i * 47) % 150}px;top:${OY + 1293 + (i % 3) * 10}px;animation-delay:${-i * .23}s` }));
   },
+};
+EXTRAS.hearth = p => {
+  for (let i = 0; i < 9; i++) p.append(el('i', { className: 'puff', css: `left:${OX + [655, 690, 150, 175, 250][i % 5] + (i * 31) % 40}px;top:${OY + [760, 740, 1610, 1590, 1040][i % 5]}px;animation-delay:${-i * .8}s` }));
+  for (let i = 0; i < 7; i++) p.append(el('i', { className: 'ember', css: `left:${OX + 660 + (i * 37) % 90}px;top:${OY + 990}px;animation-delay:${-i * .37}s` }));
 };
 const WALK = { from: 345, to: 700, scene: 3 };
 

@@ -1,7 +1,5 @@
 /* The telling: sound, captions, and what each scene lets you do. */
-const say = $('#say');
-const voice = new Audio(), hum = new Audio();
-hum.loop = true; hum.volume = .35; voice.preload = 'auto';
+const voice = new Audio(); voice.preload = 'auto';
 /* Load the whole recording first, so that jumping between scenes works on any server. */
 const fetchVoice = s => s.fetched ??= fetch(s.audio).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { s.audio = URL.createObjectURL(b); }).catch(() => {});
 let mode = 'cover', at = 0, full = true, seen = new Set(), run = null, muted = false, blocked = false;   // full: the whole picture keeps its colour
@@ -17,21 +15,22 @@ function play(from, to, onTime, onEnd) {
     if (me.t !== me.seen || me.paused) { me.seen = me.t; me.moved = now; }
     else if (!me.silent && now - me.moved > 5000) me.silent = true;    // the sound is stuck: carry on with captions
     me.last = now; onTime(me.t);
-    if (me.t >= to || (!me.silent && voice.ended)) { me.done = true; voice.pause(); clearInterval(me.timer); onEnd && onEnd(); }
+    if (me.t >= to || (!me.silent && voice.ended)) { me.done = true; voice.pause(); Sound.under(false); clearInterval(me.timer); onEnd && onEnd(); }
   };
   me.tick = tick; me.timer = setInterval(tick, 40);
+  Sound.under(true);
   if (!me.silent) {
     const start = () => { if (run !== me) return; voice.currentTime = from; if (!me.paused) voice.play().catch(e => { if (run === me && e.name !== 'AbortError') { me.silent = true; me.last = performance.now(); if (e.name === 'NotAllowedError') needTap(); } }); };
     voice.readyState ? start() : (voice.addEventListener('loadedmetadata', start, { once: true }), voice.addEventListener('error', () => { me.silent = true; me.last = performance.now(); }, { once: true }));
   }
   return me;
 }
-function stop() { if (run) { clearInterval(run.timer); run.done = true; } run = null; voice.pause(); }
+function stop() { if (run) { clearInterval(run.timer); run.done = true; } run = null; voice.pause(); Sound.under(false); }
 /* Browsers keep a page silent until it is clicked or touched, and scrolling does not count. Until then the captions carry on alone. */
 function needTap() { blocked = true; $('#mute').textContent = 'Turn sound on'; }
 addEventListener('click', e => {
   if (!blocked) return; blocked = false; $('#mute').textContent = 'Sound on'; if (e.target.id === 'mute') e.stopPropagation();
-  hum.play().catch(() => {});
+  Sound.wake();
   const r = run; if (r && r.silent && !r.paused && !r.done && story.audio) { voice.currentTime = r.t; voice.play().then(() => { if (run === r) r.silent = false; }).catch(() => {}); }
 }, true);
 const NOISES = {                                      // [seconds, tone, sharpness, loudness at sample i of n]
@@ -40,47 +39,36 @@ const NOISES = {                                      // [seconds, tone, sharpne
   cut: [.22, 3400, 1.2, (i, n) => .6 * Math.sin(Math.PI * i / n) ** 2],
 };
 NOISES.fizz = [2.6, 6200, 1.5, (() => { let pop = 0; return (i, n) => { pop = Math.random() < .0022 ? Math.random() : pop * .985; return (pop * 1.1 + .035) * Math.sin(Math.PI * i / n); }; })()];
+NOISES.tick = [.09, 2600, 5, i => 3 * Math.exp(-i / 380)];
+const sfx = (name, k) => NOISES[name] ? noise(name) : Sound.play(name, k);
 function noise(kind) {
-  if (muted) return;
+  if (muted || !Sound.wake()) return;
   try {
-    const [secs, tone, q, loud] = NOISES[kind], a = new AudioContext(), n = Math.round(a.sampleRate * secs), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    const [secs, tone, q, loud] = NOISES[kind], a = Sound.out.context, n = Math.round(a.sampleRate * secs), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * loud(i, n);
     const s = a.createBufferSource(), f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = tone; f.Q.value = q;
-    s.buffer = b; s.connect(f).connect(a.destination); s.start(); s.onended = () => a.close();
+    s.buffer = b; s.connect(f).connect(Sound.out); s.start();
   } catch { /* no sound available */ }
 }
 
-/* ---------- captions ---------- */
-function caption(words) {
-  const lines = [[]];
-  words.forEach(w => { const l = lines.at(-1); l.push(w); if (/[.?!”]$/.test(w[0]) && l.map(x => x[0]).join(' ').length > 38 || l.length > 18) lines.push([]); });
-  if (!lines.at(-1).length) lines.pop();
-  if (lines.length > 1 && lines.at(-1).length < 4) { const tail = lines.pop(); lines.at(-1).push(...tail); }
-  let showing = -1;
-  return t => {
-    let k = lines.findIndex((l, i) => i === lines.length - 1 || t < lines[i + 1][0][1]);
-    if (k < 0) return;
-    if (k !== showing) { showing = k; const line = el('div'); lines[k].forEach(w => line.append(el('span', { textContent: w[0] }), ' ')); say.replaceChildren(line); }
-    say.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', lines[k][i][1] <= t + .05));
-  };
-}
-const speak = text => say.replaceChildren(el('div', {}, el('span', { className: 'on', textContent: text })));
-
 /* ---------- moving through the story: the picture is the only control ---------- */
 const bar = (id, text) => { const b = $('#' + id); b.hidden = !text; if (text) b.textContent = text; };
+const HANDS = { kitchen: ['press'], grove: ['rope'], hearth: ['swish', 'wash', 'pour', 'wood', 'bubble', 'spoon'] };      // sounds that belong to an activity
 function enter() {
   if (story.audio && voice.dataset.src !== story.audio) { voice.src = voice.dataset.src = story.audio; }
-  const air = story.ambience || SAMPLE.ambience; if (hum.dataset.src !== air) hum.src = hum.dataset.src = air;
-  if (!muted) hum.play().catch(e => { if (e.name === 'NotAllowedError') needTap(); });
+  Sound.layer('air', story.ambience || SAMPLE.ambience); Sound.layer('music', story.music);
+  Sound.ready([...new Set(['leaf', 'paper', ...story.scenes.flatMap(c => (c.pins || []).map(p => p.sound)), ...(HANDS[story.extras] || [])].filter(n => n && !NOISES[n]))]);
+  if (!story.audio) setTimeout(() => { if (mode !== 'cover' && Sound.stuck) needTap(); }, 400);
 }
-function tidy() { stop(); clearPins(); beckon(null); $('#whole').hidden = false; closer = null; dock.classList.remove('go'); bar('pause'); bar('more'); }
+function tidy() { stop(); clearPins(); beckon(null); $('#whole').hidden = false; closer = null; dock.classList.remove('go'); $('#ring').classList.remove('over'); bar('pause'); bar('more'); }
 const cracked = yes => { const w = $('.whole', poster); if (w) w.style.opacity = yes ? 0 : 1; };
 
 /* ---------- the scroll ---------- */
 let trip = 0, rest = 0, was = 0, here = 0, way = 1;   // the running journey, the pause timer, last position, the stop we are at, direction
 function look() {                                     // what the scroll position alone decides
   const p = pos(), c = $('#cover');
-  c.style.opacity = Math.max(0, 1 - p * 3.2); c.hidden = p > .32; dock.hidden = $('#bar').hidden = p <= .32;
+  const was = dock.hidden; c.style.opacity = Math.max(0, 1 - p * 3.2); c.hidden = p > .32; dock.hidden = $('#bar').hidden = p <= .32;
+  if (was && !dock.hidden && say.firstChild) { tear(); perch(true); }     // a note has no size, and so no place, until it can be seen
 }
 function travel(k) {                                  // go to a stop, starting its part at once so that voice and camera move together
   cancelAnimationFrame(trip); clearTimeout(rest); trip = 0; free = false; stage.classList.remove('free');
@@ -95,7 +83,7 @@ function travel(k) {                                  // go to a stop, starting 
   trip = requestAnimationFrame(step);
 }
 function arrive(k) {
-  const first = mode === 'cover'; here = k;
+  const first = mode === 'cover'; if (k && !first) Sound.play('leaf', .35); here = k;
   if (!k) return front();
   if (first) { enter(); full = k === stops(); seen = new Set(); if (!full) { light([]); cracked(false); mist(true); } }
   k === stops() ? whole() : tell(k - 1);
@@ -129,6 +117,7 @@ function tell(i) {
   if (i) mist(false);
   if (c.act === 'cross') walkTo(0);
   if (c.crackAt) cracked(false); else if (i > 3 || full) cracked(true);
+  Sound.layer('bed', c.bed); title(c.name || LAYERS[c.layer].name, c.layer);
   let snapped = false;
   const cap = caption(c.words);
   say.removeAttribute('aria-live'); bar('pause', 'Pause');
@@ -143,19 +132,21 @@ function touch(i) {
   const c = story.scenes[i], next = story.scenes[i + 1];
   if (c.crackAt) cracked(true);
   say.setAttribute('aria-live', 'polite'); bar('pause', 'Hear again');
-  speak(c.ask);
+  Sound.layer('bed', c.bed); title(c.name || LAYERS[c.layer].name, c.layer); Sound.play('paper', .3);
   beckon(next ? { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : story.marks[i + 1], label: `Go on to ${next.name || LAYERS[next.layer].name}`, inner: icon(next.layer), colour: LAYERS[next.layer].colour, go: () => travel(i + 2) }
     : { at: c.lead ? [OX + c.lead[0], OY + c.lead[1]] : [W / 2, 0], label: 'See the whole picture', inner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', colour: '#a94a31', go: () => travel(stops()) });
+  closer = c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : null; dock.classList.add('go'); say.replaceChildren();
   ACTS[c.act](c, text => { speak(text ?? c.done); ready(); });
-  closer = c.near ? [OX + c.near[0], OY + c.near[1], c.near[2], c.near[3]] : null; dock.classList.add('go'); glide();
+  if (!say.firstChild) speak(c.ask); glide();
 }
 const ready = () => beckoning?.classList.add('ready');
 function whole() {
   const finished = seen.size === story.scenes.length;
   tidy(); $('#whole').hidden = true; mode = 'explore'; full = true; light('all'); cracked(true); mist(false);
-  say.setAttribute('aria-live', 'polite');
-  speak(finished ? story.end || 'All of it, in one picture. Touch any part to go back to it.' : 'Touch any part of the picture to hear it.');
+  say.setAttribute('aria-live', 'polite'); title(''); Sound.layer('bed', null);
+  const words = finished ? story.end || 'All of it, in one picture. Touch any part to go back to it.' : 'Touch any part of the picture to hear it.';
   story.scenes.forEach((c, i) => { const [x, y] = story.marks[i], L = LAYERS[c.layer]; poster.append(pinAt(x, y, c.name || L.name, icon(c.layer), L.colour, () => travel(i + 1))); });
+  speak(words);
   if (story.mine && canShare() && !sharedAs(story.id)) { bar('more', 'Share this memory'); $('#more').onclick = () => askToShare(story.mine); }
   else if (finished) { bar('more', 'Tell your own'); $('#more').onclick = openStudio; }
   glide();
@@ -170,10 +161,10 @@ function tapped(x, y) {
   else { poster.classList.remove('hint'); void poster.offsetWidth; poster.classList.add('hint'); }
 }
 let picked = SAMPLE;                                  // which illustrated story the cover offers
-function openStory(s) { picked = s; cover(); }
+function openStory(s) { picked = s; cover(); if (!calm) world.animate([{ clipPath: `circle(0 at ${W / 2}px ${H / 2}px)` }, { clipPath: `circle(${H * .6}px at ${W / 2}px ${H / 2}px)` }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)' }); }
 const picks = STORIES.map(s => { const b = el('button', { onclick: () => openStory(s) }, el('img', { src: s.thumb, alt: '', width: 40, height: 40 }), s.pick); $('#picks').append(b); return b; });
 function front() {                                    // the cover, whichever memory is on it
-  tidy(); mode = 'cover'; at = 0; full = true; hum.pause(); light('all'); cracked(true); mist(false); glide();
+  tidy(); mode = 'cover'; at = 0; full = true; Sound.hush(); title(''); light('all'); cracked(true); mist(false); glide();
 }
 function cover(other, keepWords) {
   if (!other) { const hash = picked === SAMPLE ? '' : picked.id; opening = hash || null; if (location.hash.slice(1) !== hash) location.hash = hash; }
@@ -216,7 +207,7 @@ function things(c, list, found) {
   const left = new Set(list);
   list.forEach(p => {
     const go = () => {
-      b.classList.add('seen'); left.delete(p); speak(p.text);
+      b.classList.add('seen'); left.delete(p); speak(p.text); sfx(p.sound || 'leaf', .7);
       if (p.fizz) { noise('fizz'); poster.classList.add('fizzing'); setTimeout(() => poster.classList.remove('fizzing'), 3200); }
       if (p.clip && !muted) play(p.clip[0], p.clip[1], () => {}, () => {});
       found(p, left.size, b);
@@ -267,7 +258,8 @@ const ACTS = {
       if (p > 1.16) return flat();
       requestAnimationFrame(frame);
     };
-    const go = () => { if (busy || hold) return; if (p > .62) reset(); hold = true; last = performance.now(); b.classList.add('seen'); requestAnimationFrame(frame); };
+    const creak = () => { if (b.isConnected && hold) { Sound.play('press', .7); setTimeout(creak, 1500); } };
+    const go = () => { if (busy || hold) return; if (p > .62) reset(); hold = true; last = performance.now(); b.classList.add('seen'); requestAnimationFrame(frame); creak(); };
     const letGo = () => { if (!hold) return; hold = false; f.clearRect(0, 0, 864, 540); p > .62 ? done() : speak('Keep going. The mat still has room.'); };
     const b = spotAt(OX + 768, OY + 700, 170, 290, 'Hold the press', () => {});
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); go(); }; b.onpointerup = b.onpointercancel = b.onblur = letGo;
@@ -297,7 +289,8 @@ const ACTS = {
       if (p >= 1) { there = true; hold = false; walkTo(1); b.classList.add('right'); return done(); }
       if (hold || swing > 0) requestAnimationFrame(frame); else walkTo(p);
     };
-    const go = () => { if (hold || there) return; hold = true; b.classList.add('seen'); const still = !swing; last = still ? performance.now() : last; if (still) requestAnimationFrame(frame); };
+    const creak = () => { if (b.isConnected && hold) { Sound.play('rope', .25 + swing * .5); setTimeout(creak, 900); } };
+    const go = () => { if (hold || there) return; hold = true; creak(); b.classList.add('seen'); const still = !swing; last = still ? performance.now() : last; if (still) requestAnimationFrame(frame); };
     const letGo = () => { if (hold) { hold = false; b.classList.remove('seen'); } };
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); go(); }; b.onpointerup = b.onpointercancel = b.onblur = letGo;
     b.oncontextmenu = e => e.preventDefault();
@@ -344,4 +337,4 @@ $('#pause').onclick = () => {
   r.paused = !r.paused; if (!r.silent) r.paused ? voice.pause() : voice.play();
   bar('pause', r.paused ? 'Play' : 'Pause');
 };
-$('#mute').onclick = e => { muted = !muted; voice.muted = muted; muted ? hum.pause() : hum.play().catch(() => {}); e.target.textContent = muted ? 'Sound off' : 'Sound on'; e.target.setAttribute('aria-pressed', muted); };
+$('#mute').onclick = e => { muted = !muted; voice.muted = muted; Sound.mute(muted); e.target.textContent = muted ? 'Sound off' : 'Sound on'; e.target.setAttribute('aria-pressed', muted); };

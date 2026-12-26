@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sunday string hoppers</title>
-<meta name="claude:search" content="Interactive, narrated picture stories from Athdakeema. A tall illustrated poster fills with colour as a voice tells a memory, and each of its seven scenes can be touched. Two stories to choose from: making string hoppers in a kitchen in Kandy, and a Saturday with a toddy tapper in a coconut grove by the sea. People can also record or upload a memory of their own, sort it into seven layers, turn it into a picture story like this one, and share it with everyone who can open the page.">
+<meta name="claude:search" content="Interactive, narrated picture stories from Athdakeema. A tall illustrated poster fills with colour as a voice tells a memory, and each scene can be touched. Three stories to choose from: making string hoppers in a kitchen in Kandy, a Saturday with a toddy tapper in a coconut grove by the sea, and Leelawathi in Kalugala cooking just a pot of rice on a wood fire. People can also record or upload a memory of their own, sort it into seven layers, turn it into a picture story like this one, and share it with everyone who can open the page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap">
@@ -44,13 +44,21 @@
 
 
 
-<div id="dock" hidden><div id="say"></div><p id="on" aria-hidden="true">Scroll to go on</p></div>
+<div id="dock" hidden>
+  <div id="slip"><i id="paper" aria-hidden="true"></i><p id="part"></p><div id="say"></div></div>
+  <p id="on" aria-hidden="true">Scroll to go on</p>
+</div>
+<div id="ring" aria-hidden="true"><i></i><span></span></div>
 
 <section id="studio" hidden aria-label="Tell a memory of your own"></section>
 
+<script src="story-rice.js"></script>
 <script src="story.js"></script>
+<script src="sound.js"></script>
 <script src="world.js"></script>
+<script src="note.js"></script>
 <script src="player.js"></script>
+<script src="rice.js"></script>
 <script src="share.js"></script>
 <script src="studio.js"></script>
 </body>

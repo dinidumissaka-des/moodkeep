@@ -94,7 +94,7 @@ addEventListener('hashchange', followHash);
 const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = no; r.readAsDataURL(blob); });
 
 function askToShare(m) {
-  stop(); hum.pause(); studio.hidden = false;
+  stop(); Sound.hush(); studio.hidden = false;
   const photos = m.moments.filter(x => x.photo).length, big = m.audio && m.audio.size > MOST;
   const what = [`the words of ${m.moments.length} ${m.moments.length === 1 ? 'moment' : 'moments'}`, m.audio && !big && `your voice (${clock(m.length)})`, photos && Share.assets && `${photos} ${photos === 1 ? 'photo' : 'photos'}`].filter(Boolean);
   const list = what.length > 1 ? what.slice(0, -1).join(', ') + ' and ' + what.at(-1) : what[0];

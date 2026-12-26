@@ -36,6 +36,7 @@ button:disabled{opacity:.45;cursor:default}
 .mistc{touch-action:pan-y;cursor:pointer;transition:opacity 1s}
 .puff{width:90px;height:90px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,249,236,.75),transparent);animation:puff 7s linear infinite;pointer-events:none;opacity:0}
 @keyframes puff{0%{transform:translate(0,20px) scale(.4);opacity:0}25%{opacity:.8}100%{transform:translate(34px,-190px) scale(1.9);opacity:0}}
+.puff.once{animation:puff 2.2s linear both}
 .ember{width:5px;height:5px;border-radius:50%;background:#ffc861;animation:ember 2.6s linear infinite;pointer-events:none;opacity:0}
 @keyframes ember{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(14px,-90px);opacity:0}}
 .walker{opacity:0;transform-origin:50% 4%;transition:opacity 1.6s;pointer-events:none}.walker.on{opacity:1}
@@ -72,14 +73,25 @@ button:disabled{opacity:.45;cursor:default}
 #mine,#others{display:grid;gap:8px;margin-top:10px;font-size:16px}#mine:empty,#others:empty{display:none}#others{max-height:30vh;overflow:auto}
 #mine div,#others div{display:flex;gap:8px}#mine .soft:first-child,#others .soft:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* bar, and the words under the picture */
+/* bar, and the paper notes that carry the words */
 #bar{position:absolute;inset:12px 14px auto;display:flex;flex-wrap:wrap;gap:8px;z-index:6;pointer-events:none}
 #bar button{pointer-events:auto;font-size:15px;padding:6px 16px}#bar span{flex:1}
-#dock{position:fixed;inset:auto 0 0;padding:36px 24px max(12px,env(safe-area-inset-bottom));z-index:4;pointer-events:none;background:linear-gradient(transparent,rgba(34,19,26,.86) 46%)}
-#say{font:700 clamp(21px,2.3vw,29px)/1.22 var(--title);min-height:2.44em;max-width:880px;margin:auto;display:grid;place-items:center;text-align:center;text-wrap:balance}
-#say span{color:#bda59b;transition:color .25s}#say span.on{color:#fffaf0}
+#dock{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#slip{position:absolute;left:0;top:0;width:max-content;max-width:min(370px,calc(100vw - 28px));padding:20px 26px 22px;filter:drop-shadow(0 1px 1px rgba(44,27,34,.35)) drop-shadow(0 7px 12px rgba(44,27,34,.28));transition:opacity .3s}
+#slip:has(#say:empty){opacity:0}
+#paper{position:absolute;inset:0;z-index:-1;background:#fdf6e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
+#part{margin:0 0 5px;font-size:14px;font-weight:600;line-height:1.2;color:var(--c);display:flex;align-items:center;gap:6px}#part:empty{display:none}#part svg{width:17px;height:17px;flex:none}
+#say{font:700 clamp(20px,1.7vw,24px)/1.24 var(--title);text-wrap:pretty}
+#say span{color:#9c8175;transition:color .25s}#say span.on{color:var(--ink)}
+#on{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;margin:0;padding:5px 16px;border-radius:99px;background:rgba(44,27,34,.82);font-size:15px;font-weight:600;color:#fffaf0;opacity:0;transition:opacity .5s;white-space:nowrap}.go #on{opacity:1}
 
-#on{margin:8px auto 0;text-align:center;font-size:15px;font-weight:600;color:#fffaf0;opacity:0;transition:opacity .5s}.go #on{opacity:.85}
+/* the round pointer that says what a thing is */
+#ring{position:fixed;left:0;top:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}#ring.show{opacity:1}
+#ring i{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fffaf0;box-shadow:0 0 0 1px rgba(44,27,34,.6),inset 0 0 0 1px rgba(44,27,34,.35);transition:scale .22s}
+#ring i::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 1px rgba(44,27,34,.5)}
+#ring.over i{scale:1.8}#ring.held i{scale:1.3}
+#ring span{position:absolute;top:32px;translate:-50% 0;padding:3px 12px;border-radius:99px;background:rgba(44,27,34,.88);color:#fffaf0;font-size:14px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s}#ring.over span{opacity:1}#ring.held span{opacity:0}#ring span:empty{display:none}
+.ringed #stage,.ringed .spot,.ringed .pin,.ringed .mistc{cursor:none!important}
 
 /* things in the drawing that answer */
 .spot{position:absolute;min-height:0;padding:0;background:none;border-radius:48%;z-index:2;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -138,7 +150,12 @@ audio{width:100%;margin:8px 0}
 @media(max-width:800px){
  #cover{left:0;right:0;top:auto;bottom:0;translate:none;width:auto;background:var(--ground);padding:18px 20px max(18px,env(safe-area-inset-bottom));max-height:62vh;overflow:auto}
  #cover h1{font-size:40px;margin:.2em 0}#cover p{font-size:16px;margin-bottom:14px}#cover .small{margin-top:6px}#cover .link{margin-top:2px}
- #dock{padding:32px 16px 10px}#bar{gap:6px}#bar button{font-size:14px;padding:6px 12px}
+ #picks{flex-wrap:nowrap;gap:6px;margin-top:10px}#picks img{display:none}#picks button{padding:6px 11px;font-size:14px;white-space:nowrap}
+ #bar{gap:6px}#bar button{font-size:14px;padding:6px 12px}
  .moment{grid-template-columns:84px minmax(0,1fr)}.moment .pic{width:84px;height:110px}
+}
+@media(max-width:800px) and (max-height:800px){          /* short phones: the panel must fit, or a swipe scrolls it and not the story */
+ #cover{padding-block:12px;max-height:76vh}#cover h1{font-size:33px}#cover p{font-size:15px;line-height:1.4;margin-bottom:10px}#cover #hint{margin-top:8px}
+ #cover .small{font-size:13px;margin:0;max-width:none}#cover .link{margin-top:0}#picks{margin-top:6px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01s!important}#petals,.puff,.ember,.drop,.fizz{display:none}}
