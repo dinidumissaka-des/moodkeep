@@ -4,16 +4,16 @@ const Front = (() => {
   const box = $('#cover'), row = $('#picks'), one = $('#window');
   const WORDS = { title: $('#coverTitle').textContent, text: $('#coverText').textContent, credit: $('#credit').textContent };
   const ROUND = 'M118.3 412A214 214 0 1 1 361.7 412Z', bare = FLOWER.replace(/<\/?svg[^>]*>/g, '');
-  const flower = (x, y) => `<path class="rim" d="M${x} ${y - 13}L${x + 13} ${y}L${x} ${y + 13}L${x - 13} ${y}Z"/><circle class="b" cx="${x}" cy="${y}" r="3.5"/>`;
+  const flower = (x, y) => `<g class="fl" transform="translate(${x - 18} ${y - 18}) scale(1.2)">${bare}</g>`;
   
   let made = 0;
-  function frame(src) {                                // a round window in a dotted frame, with a diamond in each corner
-    const id = 'win' + made++, h = el('span', { className: 'frame-in' }), rays = (k, turn) => `<pattern id="${id + k}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(${turn})"><rect width="16" height="16" class="b"/><circle cx="8" cy="8" r="2.4" class="a"/><circle cx="0" cy="0" r="1.3" class="a"/><circle cx="16" cy="0" r="1.3" class="a"/><circle cx="0" cy="16" r="1.3" class="a"/><circle cx="16" cy="16" r="1.3" class="a"/></pattern>`;
+  function frame(src) {                                // a round window in a patterned frame, with a flower in each corner
+    const id = 'win' + made++, h = el('span', { className: 'frame-in' }), rays = (k, turn) => `<pattern id="${id + k}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(${turn})"><rect width="16" height="16" class="b"/>${[0, 90, 180, 270].map(a => `<path d="M8 2.5C10.5 5 10.5 7 8 8C5.5 7 5.5 5 8 2.5Z" class="a" transform="rotate(${a} 8 8)"/>`).join('')}<circle cx="0" cy="0" r="1.3" class="a"/><circle cx="16" cy="0" r="1.3" class="a"/><circle cx="0" cy="16" r="1.3" class="a"/><circle cx="16" cy="16" r="1.3" class="a"/></pattern>`;
     h.innerHTML = `<svg viewBox="0 0 480 430" aria-hidden="true"><defs><clipPath id="${id}"><path d="${ROUND}"/></clipPath>${rays('l', 0)}${rays('r', 0)}</defs>
       <path class="rim" d="M6 66H474V424H6Z"/><path class="rule" fill="url(#${id}l)" d="M14 74H240V416H14Z"/><path class="rule" fill="url(#${id}r)" d="M240 74H466V416H240Z"/>
       <path class="rim" d="M106 424A230 230 0 1 1 374 424Z"/><path class="b" d="${ROUND}"/>
       <g clip-path="url(#${id})">${src ? `<image href="${esc(src)}" width="480" height="480" preserveAspectRatio="xMidYMid slice"/>` : `<g transform="translate(120 110) scale(8)">${bare}</g>`}</g><path class="line" d="${ROUND}"/>
-      ${[[30, 90], [450, 90], [30, 400], [450, 400]].map(p => flower(...p)).join('')}</svg>`;
+      ${[[30, 90], [450, 90], [30, 400], [450, 400]].map(p => flower(...p)).join('')}</svg>` + ['tl', 'tr', 'bl', 'br'].map(k => `<i class="corner ${k}" aria-hidden="true">${FLOWER}</i>`).join('');
     return h;
   }
 
